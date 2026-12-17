@@ -19,6 +19,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // CRM: chei scurte pentru subiectele polimorfice (activități, sarcini, atașamente).
+        \Illuminate\Database\Eloquent\Relations\Relation::morphMap(\App\Models\Crm\Concerns::SUBJECTS);
     }
 }

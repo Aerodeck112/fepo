@@ -96,6 +96,8 @@ class QuoteService
             throw $e;
         }
         AuditLog::record('cerere.primita', $quote, ['reference' => $quote->reference, 'kind' => $quote->kind], null);
+        // CRM: lead + oportunitate. O eroare aici nu are voie să piardă cererea deja salvată.
+        rescue(fn () => app(\App\Services\Crm\LeadIntake::class)->fromQuote($quote));
 
         return $quote;
     }

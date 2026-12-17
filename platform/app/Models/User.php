@@ -9,10 +9,10 @@ class User extends Authenticatable
     /** Role => list of permissions. "*" grants everything. */
     public const ROLES = [
         'admin' => ['*'],
-        'marketing' => ['dashboard', 'content', 'media', 'seo', 'translations', 'ai.knowledge', 'quotes.view'],
-        'engineer' => ['dashboard', 'quotes.view', 'quotes.manage', 'quotes.files', 'claims', 'technical', 'offers.view', 'offers.edit', 'offers.approve_tech'],
-        'sales' => ['dashboard', 'quotes.view', 'quotes.manage', 'quotes.export', 'quotes.files', 'routing', 'offers.view', 'offers.edit', 'offers.approve_sales', 'offers.send', 'rates.manage', 'prospecting'],
-        'viewer' => ['dashboard', 'quotes.view', 'offers.view'],
+        'marketing' => ['dashboard', 'content', 'media', 'seo', 'translations', 'ai.knowledge', 'quotes.view', 'crm.view', 'crm.reports'],
+        'engineer' => ['dashboard', 'quotes.view', 'quotes.manage', 'quotes.files', 'claims', 'technical', 'offers.view', 'offers.edit', 'offers.approve_tech', 'crm.view', 'crm.manage'],
+        'sales' => ['dashboard', 'quotes.view', 'quotes.manage', 'quotes.export', 'quotes.files', 'routing', 'offers.view', 'offers.edit', 'offers.approve_sales', 'offers.send', 'rates.manage', 'prospecting', 'crm.view', 'crm.manage', 'crm.reports'],
+        'viewer' => ['dashboard', 'quotes.view', 'offers.view', 'crm.view'],
     ];
 
     public const ROLE_LABELS = [
