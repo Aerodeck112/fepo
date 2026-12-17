@@ -1,0 +1,1 @@
+<svg viewBox="0 0 64 64" aria-hidden="true"><path class="il-ink" d="M10 58V6H54V58M6 58H58"/><g class="il-press-ram"><rect class="il-move-fill" x="20" y="12" width="24" height="14"/></g><rect class="il-solid" x="18" y="40" width="28" height="10"/><path class="il-fine" d="M10 38H54"/></svg>
