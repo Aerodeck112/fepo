@@ -185,6 +185,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('google/date', [Admin\GoogleController::class, 'refresh'])->name('google.refresh');
         });
 
+        // CRM B2B (lead-uri, companii, pipeline, proiecte, sarcini, rapoarte)
+        require __DIR__.'/crm.php';
+
         // AI assistant
         Route::middleware('admin.can:ai')->group(function () {
             Route::get('asistent', [Admin\AiController::class, 'index'])->name('ai.index');
@@ -196,3 +199,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         });
     });
 });
+
+// API de sinteză CRM pentru grup (în afara panoului, dezactivat implicit)
+require __DIR__.'/crm-api.php';

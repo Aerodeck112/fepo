@@ -1,57 +1,56 @@
 @php
-    $footer = \App\Models\MenuItem::where('menu', 'footer')->where('locale', app()->getLocale())->where('is_visible', true)->orderBy('sort')->get();
-    $main = \App\Models\MenuItem::where('menu', 'header')->where('locale', app()->getLocale())->where('is_visible', true)->where('is_button', false)->orderBy('sort')->get();
-    $techs = \App\Models\Technology::where('is_published', true)->orderBy('sort')->get()->filter(fn ($t) => $t->availableIn(app()->getLocale(), ['slug', 'title']));
+    $loc = app()->getLocale();
+    $menu = fn ($m) => \App\Models\MenuItem::where('menu', $m)->where('locale', $loc)->where('is_visible', true)->orderBy('sort')->get();
     $phones = setting('company.phones', []);
     $emails = setting('company.emails', []);
+    $argento = media_named('logo-argento-alb.png');
+    $partners = \App\Models\Company::where('is_published', true)->where('key', '!=', 'fepo')->orderBy('sort')->get();
 @endphp
 <footer class="footer on-dark">
     <div class="wrap">
         <div class="footer__grid">
-            <div>
+            <div class="footer__brand">
                 <a class="footer__logo" href="{{ lurl('/') }}">
-                    @if ($logo)<img src="{{ $logo->url() }}" alt="{{ setting('company.name', 'ARGENTO GROUP') }}" width="{{ $logo->width }}" height="{{ $logo->height }}" loading="lazy">@endif
+                    @if ($logo)<img src="{{ $logo->url() }}" alt="{{ setting('company.name', 'FEPO') }}" width="{{ $logo->width }}" height="{{ $logo->height }}" loading="lazy">@endif
                 </a>
-                <p style="max-width:40ch">{{ lsetting('footer.text') }}</p>
+                <p>{{ lsetting('footer.text') }}</p>
                 @if (setting('group.url'))
-                    <p><a href="{{ safe_url(setting('group.url')) }}" rel="noopener" target="_blank">{{ setting('group.name', 'Argento Group') }}</a></p>
+                    <a class="footer__group" href="{{ safe_url(setting('group.url')) }}" rel="noopener" target="_blank" data-track="partner_link_clicked" data-track-label="argento-group">
+                        @if ($argento)<img src="{{ $argento->url() }}" alt="Argento Group" width="{{ $argento->width }}" height="{{ $argento->height }}" loading="lazy">@endif
+                        <span lang="en">Member of Argento Group</span>
+                    </a>
                 @endif
             </div>
             <div>
-                <h2>{{ __('Tehnologii') }}</h2>
-                <ul>
-                    @foreach ($techs as $t)<li><a href="{{ $t->url() }}">{{ $t->tr('nav') ?: $t->tr('title') }}</a></li>@endforeach
-                </ul>
+                <h2>{{ __('Servicii') }}</h2>
+                <ul>@foreach ($menu('services') as $i)<li><a href="{{ safe_url($i->url) }}">{{ $i->label }}</a></li>@endforeach</ul>
             </div>
             <div>
-                <h2>{{ __('Informații') }}</h2>
-                {{-- meniul principal (fără tehnologiile listate alături), apoi paginile secundare și politicile --}}
+                <h2>{{ __('FEPO') }}</h2>
                 <ul>
-                    @foreach ($main as $i)@if (! $techs->contains(fn ($t) => $t->url() === url($i->url) || $t->url() === $i->url))<li><a href="{{ safe_url($i->url) }}">{{ $i->label }}</a></li>@endif @endforeach
-                    @foreach ($footer as $i)@if (! $main->contains('url', $i->url))<li><a href="{{ safe_url($i->url) }}">{{ $i->label }}</a></li>@endif @endforeach
+                    @foreach ($menu('header')->where('is_button', false) as $i)<li><a href="{{ safe_url($i->url) }}">{{ $i->label }}</a></li>@endforeach
+                    @foreach ($menu('footer') as $i)<li><a href="{{ safe_url($i->url) }}">{{ $i->label }}</a></li>@endforeach
                 </ul>
             </div>
             <div>
                 <h2>{{ __('Contact') }}</h2>
                 <ul>
-                    @foreach ($phones as $p)
-                        <li>{{ __($p['label']) }}: <a href="{{ tel_href($p['number']) }}" data-track="contact_click" data-track-label="telefon">{{ $p['number'] }}</a></li>
-                    @endforeach
-                    @foreach ($emails as $e)
-                        <li><a href="mailto:{{ $e['email'] }}" data-track="contact_click" data-track-label="email">{{ $e['email'] }}</a></li>
-                    @endforeach
+                    @foreach ($phones as $p)<li><a href="{{ tel_href($p['number']) }}" data-track="phone_clicked">{{ $p['number'] }}</a></li>@endforeach
+                    @foreach ($emails as $e)<li><a href="mailto:{{ $e['email'] }}" data-track="email_clicked">{{ $e['email'] }}</a></li>@endforeach
                     <li>{{ company_address() }}</li>
-                    @foreach (['facebook' => 'Facebook', 'linkedin' => 'LinkedIn'] as $net => $label)
-                        @if (setting('social.'.$net))<li><a href="{{ safe_url(setting('social.'.$net)) }}" rel="noopener me" target="_blank" data-track="contact_click" data-track-label="{{ $net }}">{{ $label }}</a></li>@endif
-                    @endforeach
                 </ul>
+                @if ($partners->isNotEmpty())
+                    <h2>{{ __('Companii partenere') }}</h2>
+                    <ul>@foreach ($partners as $c)@if ($c->website)<li><a href="{{ $c->website }}" rel="noopener" target="_blank" data-track="partner_link_clicked" data-track-label="{{ $c->key }}">{{ $c->name }}</a></li>@endif @endforeach</ul>
+                @endif
             </div>
         </div>
         <div class="footer__base">
-            <span>© {{ date('Y') }} {{ setting('company.legal_name') ?: setting('company.name', 'ARGENTO GROUP') }}@if (setting('company.cui')), CUI {{ setting('company.cui') }}@endif</span>
+            <span>© {{ date('Y') }} {{ setting('company.legal_name') ?: setting('company.name', 'FEPO') }}@if (setting('company.cui')), CUI {{ setting('company.cui') }}@endif</span>
             @if (\App\Support\TagConfig::needsConsent())<button type="button" data-consent-open>{{ __('Preferințe cookies') }}</button>@endif
-            <a href="https://anpc.ro/ce-este-sal/" rel="noopener" target="_blank" title="{{ __('Soluționarea alternativă a litigiilor') }}">ANPC – SAL</a>
-            <span class="footer__credit" lang="en">POWERED BY VITIM</span>
+            <a href="https://anpc.ro/ce-este-sal/" rel="noopener" target="_blank">ANPC – SAL</a>
+            <a href="https://ec.europa.eu/consumers/odr" rel="noopener" target="_blank">SOL</a>
+            <span class="footer__credit">Developed by VITIM SRL</span>
         </div>
     </div>
 </footer>

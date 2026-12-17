@@ -1,0 +1,32 @@
+/* Scena 3D din hero (ștanța ilustrativă). Elementul umple containerul în care este pus:
+   dă-i containerului o înălțime (ex. sticky, 100vh) — scena nu își stabilește singură dimensiunea. */
+.hero-die {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  overflow: hidden;
+  isolation: isolate;
+  contain: layout paint;
+}
+.hero-die__poster,
+.hero-die__poster img,
+.hero-die .die-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* posterul are același cadru 4:3 ca scena: „contain” îl suprapune exact peste model */
+.hero-die__poster img { object-fit: contain; object-position: center; }
+.hero-die .die-canvas { opacity: 0; transition: opacity 0.5s ease; touch-action: pan-y; }
+.hero-die.is-live .die-canvas { opacity: 1; }
+.hero-die.is-live .hero-die__poster { opacity: 0; visibility: hidden; transition: opacity 0.5s ease, visibility 0s linear 0.5s; }
+.hero-die__alt {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-die .die-canvas, .hero-die.is-live .hero-die__poster { transition: none; }
+}

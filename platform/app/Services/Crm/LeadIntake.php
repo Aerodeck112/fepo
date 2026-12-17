@@ -82,15 +82,29 @@ class LeadIntake
 
     private function company(QuoteRequest $q): ?CrmCompany
     {
-        $name = $q->company !== null ? trim((string) $q->company) : '';
-        $vat = Normalize::vat($this->field($q, 'vat'));
-        $website = $this->field($q, 'website');
-        $domain = Normalize::domain($website) ?? Normalize::emailDomain($q->email);
+        return $this->resolveCompany([
+            'name' => $q->company, 'vat' => $this->field($q, 'vat'), 'website' => $this->field($q, 'website'), 'email' => $q->email,
+            'country' => $this->field($q, 'country') ?? $q->delivery_country, 'city' => $this->field($q, 'city'), 'owner_id' => $q->assignee_id,
+        ]);
+    }
+
+    private function contact(QuoteRequest $q, ?CrmCompany $company): CrmContact
+    {
+        return $this->resolveContact(['name' => $q->name, 'email' => $q->email, 'phone' => $q->phone, 'position' => $this->field($q, 'position')], $company);
+    }
+
+    /**
+     * Găsește sau creează compania. Ordinea deduplicării: CUI, apoi domeniul (site sau email care nu e de la un
+     * furnizor gratuit), apoi denumirea normalizată. Chei: name, vat, website, email, country, city, phone, owner_id.
+     */
+    public function resolveCompany(array $c): ?CrmCompany
+    {
+        $name = trim((string) ($c['name'] ?? ''));
+        $vat = Normalize::vat($c['vat'] ?? null);
+        $website = trim((string) ($c['website'] ?? '')) ?: null;
+        $domain = Normalize::domain($website) ?? Normalize::emailDomain($c['email'] ?? null);
         $normalized = $name !== '' ? Normalize::name($name) : '';
-        $found = null;
-        if ($vat) {
-            $found = CrmCompany::where('vat', $vat)->orderBy('id')->first();
-        }
+        $found = $vat ? CrmCompany::where('vat', $vat)->orderBy('id')->first() : null;
         // Domeniul sau numele identifică aceeași companie doar dacă nu contrazic un CUI deja cunoscut.
         $compatible = fn ($query) => $vat ? $query->where(fn ($w) => $w->whereNull('vat')->orWhere('vat', $vat)) : $query;
         if (! $found && $domain) {
@@ -101,8 +115,8 @@ class LeadIntake
         }
         $extra = [
             'vat' => $vat, 'domain' => $domain, 'website' => $website ? mb_substr($website, 0, 190) : null,
-            'country' => Normalize::country($this->field($q, 'country')) ?? Normalize::country($q->delivery_country),
-            'city' => $this->field($q, 'city'),
+            'country' => Normalize::country($c['country'] ?? null), 'city' => filled($c['city'] ?? null) ? mb_substr(trim((string) $c['city']), 0, 255) : null,
+            'phone' => filled($c['phone'] ?? null) ? mb_substr(trim((string) $c['phone']), 0, 40) : null,
         ];
         if ($found) {
             // Completează doar câmpurile goale; nu suprascrie ce a introdus personalul.
@@ -117,22 +131,23 @@ class LeadIntake
             return null; // persoană fără firmă declarată: rămâne doar contactul
         }
 
-        return CrmCompany::create(['name' => mb_substr($name, 0, 255), 'normalized_name' => $normalized, 'owner_id' => $q->assignee_id] + $extra);
+        return CrmCompany::create(['name' => mb_substr($name, 0, 255), 'normalized_name' => $normalized, 'owner_id' => $c['owner_id'] ?? null] + $extra);
     }
 
-    private function contact(QuoteRequest $q, ?CrmCompany $company): CrmContact
+    /** Găsește sau creează contactul: după email, apoi după telefon. Chei: name, email, phone, position. */
+    public function resolveContact(array $c, ?CrmCompany $company): CrmContact
     {
-        $email = Normalize::email($q->email);
-        $phone = Normalize::phone($q->phone);
+        $email = Normalize::email($c['email'] ?? null);
+        $phone = Normalize::phone($c['phone'] ?? null);
         $found = $email ? CrmContact::where('normalized_email', $email)->orderBy('id')->first() : null;
         if (! $found && $phone) {
             // Același telefon înseamnă aceeași persoană doar dacă nu are deja altă adresă de email.
             $found = CrmContact::where('normalized_phone', $phone)->when($email, fn ($w) => $w->whereNull('normalized_email'))->orderBy('id')->first();
         }
         $extra = [
-            'company_id' => $company?->id, 'position' => $this->field($q, 'position'),
-            'email' => $email ? mb_substr(trim((string) $q->email), 0, 190) : null, 'normalized_email' => $email,
-            'phone' => $q->phone ? mb_substr((string) $q->phone, 0, 40) : null, 'normalized_phone' => $phone,
+            'company_id' => $company?->id, 'position' => filled($c['position'] ?? null) ? mb_substr(trim((string) $c['position']), 0, 120) : null,
+            'email' => $email ? mb_substr(trim((string) $c['email']), 0, 190) : null, 'normalized_email' => $email,
+            'phone' => filled($c['phone'] ?? null) ? mb_substr(trim((string) $c['phone']), 0, 40) : null, 'normalized_phone' => $phone,
         ];
         if ($found) {
             $fill = array_filter($extra, fn ($v, $k) => $v !== null && blank($found->{$k}), ARRAY_FILTER_USE_BOTH);
@@ -143,7 +158,7 @@ class LeadIntake
             return $found;
         }
 
-        return CrmContact::create(['name' => mb_substr((string) $q->name, 0, 255)] + $extra);
+        return CrmContact::create(['name' => mb_substr(trim((string) ($c['name'] ?? '')) ?: ($email ?? 'Contact'), 0, 255)] + $extra);
     }
 
     /** Sursa lead-ului: UTM dacă există, altfel motor de căutare / site care a trimis vizitatorul, altfel direct. */

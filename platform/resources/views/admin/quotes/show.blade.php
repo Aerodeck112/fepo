@@ -6,38 +6,68 @@
 <span class="tag {{ $q->status === 'nou' ? 'tag--info' : '' }}" style="font-size:1rem">{{ $q->statusLabel() }}</span></div>
 <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
 <div>
-    <div class="panel"><h2>Client</h2><dl class="kv">
-        <dt>Nume</dt><dd>{{ $q->name }}</dd>
+    @php
+        $attr = $q->attribution();
+        $scanTag = ['clean' => 'tag--ok', 'flagged' => 'tag--err', 'infected' => 'tag--err', 'error' => 'tag--warn', 'not_scanned' => 'tag--warn'];
+    @endphp
+    <div class="panel"><h2>Companie și contact</h2><dl class="kv">
         <dt>Companie</dt><dd>{{ $q->company ?: '—' }}</dd>
+        <dt>CUI / TVA</dt><dd>{{ $q->vat ?: '—' }}</dd>
+        <dt>Țara</dt><dd>{{ $q->delivery_country ? country_name($q->delivery_country, 'ro').' ('.$q->delivery_country.')' : '—' }}</dd>
+        <dt>Localitate</dt><dd>{{ $q->city ?: '—' }}</dd>
+        <dt>Website</dt><dd>@if ($q->website)<a href="{{ safe_url(preg_match('#^https?://#i', $q->website) ? $q->website : 'https://'.$q->website) }}" target="_blank" rel="noopener noreferrer nofollow">{{ $q->website }}</a>@else — @endif</dd>
+        <dt>Persoană de contact</dt><dd>{{ $q->name }}</dd>
+        <dt>Funcție</dt><dd>{{ $q->position ?: '—' }}</dd>
         <dt>Email</dt><dd><a href="mailto:{{ $q->email }}?subject={{ rawurlencode($q->reference) }}">{{ $q->email }}</a></dd>
         <dt>Telefon</dt><dd>@if ($q->phone)<a href="{{ tel_href($q->phone) }}">{{ $q->phone }}</a>@else — @endif</dd>
-        <dt>Localitate</dt><dd>{{ $q->city ?: '—' }}</dd>
         <dt>Acord marketing</dt><dd>{{ $q->marketing_consent ? 'Da' : 'Nu' }}</dd>
         <dt>Politica acceptată</dt><dd>{{ $q->privacy_accepted_at?->format('d.m.Y H:i') }}</dd>
     </dl></div>
-    <div class="panel"><h2>Piese și cerințe</h2><dl class="kv">
-        <dt>Tip piese</dt><dd>{{ \App\Models\QuoteRequest::PART_TYPES[$q->part_type] ?? '—' }}</dd>
-        <dt>Aplicație</dt><dd>{{ $q->application ?: '—' }}</dd>
-        <dt>Material</dt><dd>{{ $q->material ?: '—' }}@if ($q->thickness), {{ $q->thickness }}@endif</dd>
-        <dt>Volum anual / lot</dt><dd>{{ $q->annual_volume ?: '—' }} / {{ $q->lot_size ?: '—' }}</dd>
-        <dt>Toleranțe critice</dt><dd>{{ $q->tolerances ?: '—' }}</dd>
-        <dt>Finisaj</dt><dd>{{ \App\Models\QuoteRequest::FINISHES[$q->finish] ?? ($q->finish ?: '—') }}</dd>
-        <dt>Țara de livrare</dt><dd>{{ $q->delivery_country ?: '—' }}</dd>
-        <dt>Execuție</dt><dd>{{ \App\Models\QuoteRequest::PROCESSES[$q->process] ?? '—' }}</dd>
-        <dt>Cantitate</dt><dd>{{ $q->quantity ?: '—' }}</dd>
-        <dt>Greutate</dt><dd>{{ $q->weight ?: '—' }}</dd>
-        <dt>Dimensiuni</dt><dd>{{ $q->dimensions ?: '—' }}</dd>
-        <dt>Termen</dt><dd>{{ $q->deadline?->format('d.m.Y') ?: '—' }} {{ $q->deadline_note }}</dd>
-        <dt>Descriere</dt><dd class="pre">{{ $q->description }}</dd>
+    @if ($q->kind === 'contact')
+    <div class="panel"><h2>Mesaj</h2><p class="pre">{{ $q->description }}</p></div>
+    @else
+    <div class="panel"><h2>Proiect și specificații tehnice</h2>
+        @if ($q->needs_consulting)<p><span class="tag tag--info">Consultanță tehnică</span> Clientul nu cunoaște toate detaliile și cere consultanță.</p>@endif
+        @if ($q->drawing_after_nda)<p><span class="tag tag--warn">NDA</span> Desenele vin după semnarea unui acord de confidențialitate.</p>@endif
+        <dl class="kv">
+        <dt>Tipul proiectului</dt><dd>{{ $q->projectTypeLabel() ?: '—' }}</dd>
+        <dt>Denumirea piesei</dt><dd>{{ $q->part_name ?: '—' }}</dd>
+        <dt>Material</dt><dd>{{ $q->material ?: '—' }}</dd>
+        <dt>Grosime</dt><dd>{{ $q->thickness ?: '—' }}</dd>
+        <dt>Dimensiuni aproximative</dt><dd>{{ $q->dimensions ?: '—' }}</dd>
+        <dt>Toleranțe solicitate</dt><dd>{{ $q->tolerances ?: '—' }}</dd>
+        <dt>Cantitate estimată</dt><dd>{{ $q->quantity ?: '—' }}</dd>
+        <dt>Volum anual</dt><dd>{{ $q->annual_volume ?: '—' }}</dd>
+        <dt>Tipul operațiunii</dt><dd>{{ implode(', ', $q->operationLabels()) ?: '—' }}</dd>
+        <dt>Tipul ștanței</dt><dd>{{ \App\Models\QuoteRequest::DIE_TYPES[$q->die_type] ?? '—' }}</dd>
+        <dt>Specificațiile presei</dt><dd class="pre">{{ $q->press_specs ?: '—' }}</dd>
+        <dt>Termen estimat</dt><dd>{{ $q->deadline?->format('d.m.Y') ?: '—' }} {{ $q->deadline_note }}</dd>
+        <dt>Cerințe speciale</dt><dd class="pre">{{ $q->special_requirements ?: '—' }}</dd>
+        <dt>Descriere</dt><dd class="pre">{{ $q->description ?: '—' }}</dd>
+        <dt>Mesaj suplimentar</dt><dd class="pre">{{ $q->message ?: '—' }}</dd>
+        @if ($q->process)<dt>Serviciu (rutare)</dt><dd>{{ \App\Models\QuoteRequest::PROCESSES[$q->process] ?? $q->process }}</dd>@endif
     </dl></div>
+    @endif
     <div class="panel"><h2>Fișiere ({{ $q->files->count() }})</h2>
         @if ($q->files->isEmpty())<p class="muted">Fără fișiere.</p>@else
             @if (auth()->user()->can_('quotes.files'))
-            <ul>@foreach ($q->files as $f)<li><a href="{{ route('admin.quotes.file', [$q, $f]) }}">{{ $f->original_name }}</a> <span class="small muted">({{ number_format($f->size / 1048576, 2, ',', '') }} MB, SHA-256 {{ substr($f->sha256, 0, 12) }}…)</span>
-                @if (in_array($f->mime, ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'], true)) – <a href="{{ route('admin.quotes.file', [$q, $f]) }}?view=1" target="_blank" rel="noopener">vizualizează</a>@endif</li>@endforeach</ul>
+            <p class="small muted">Fișierele se descarcă întotdeauna ca atașament; nu se deschid în browser. Verificați avertismentele înainte de a le deschide.</p>
+            <ul>@foreach ($q->files as $f)<li>
+                @if ($f->scan_status === 'infected')<strong>{{ $f->original_name }}</strong> (descărcare blocată)@else<a href="{{ route('admin.quotes.file', [$q, $f]) }}">{{ $f->original_name }}</a>@endif
+                <span class="small muted">({{ number_format($f->size / 1048576, 2, ',', '') }} MB, {{ $f->mime }}, SHA-256 {{ substr($f->sha256, 0, 12) }}…)</span>
+                <span class="tag {{ $scanTag[$f->scan_status] ?? 'tag--warn' }}">{{ \App\Models\QuoteRequest::SCAN_STATUSES[$f->scan_status] ?? 'Neverificat' }}</span>
+                @if ($f->scan_note)<br><span class="small" @if (in_array($f->scan_status, ['flagged', 'infected'], true)) style="color:#b3261e;font-weight:600" @endif>{{ $f->scan_note }}</span>@endif
+            </li>@endforeach</ul>
             @else<p class="muted">Nu aveți permisiunea de a descărca fișierele.</p>@endif
         @endif
     </div>
+    <div class="panel"><h2>Sursa și atribuirea</h2><dl class="kv">
+        <dt>Formular</dt><dd>{{ $q->source }}</dd>
+        <dt>Limba</dt><dd>{{ strtoupper((string) $q->locale) }}</dd>
+        @foreach (['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'] as $k)<dt>{{ $k }}</dt><dd>{{ $attr[$k] ?? '—' }}</dd>@endforeach
+        <dt>Pagina de intrare</dt><dd>{{ $attr['landing'] ?? '—' }}</dd>
+        <dt>Site de proveniență</dt><dd>{{ $attr['referrer'] ?? '— (direct sau necunoscut)' }}</dd>
+    </dl></div>
     <div class="panel"><h2>Istoric și note</h2>
         @if ($canManage)
         <form method="post" action="{{ route('admin.quotes.note', $q) }}">@csrf<div class="field"><label for="note">Notă internă</label><textarea class="textarea" id="note" name="body" rows="3" required maxlength="4000"></textarea></div><button class="btn btn--line btn--sm" type="submit">Adaugă nota</button></form>

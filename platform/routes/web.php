@@ -19,6 +19,11 @@ Route::post('/mesaj', [QuoteController::class, 'message'])->middleware('throttle
 Route::get('/dezabonare/{message}', [\App\Http\Controllers\OptOutController::class, 'show'])->middleware(['signed', 'throttle:30,1'])->whereNumber('message')->name('outreach.optout');
 Route::post('/dezabonare/{message}', [\App\Http\Controllers\OptOutController::class, 'store'])->middleware(['signed', 'throttle:30,1'])->whereNumber('message')->name('outreach.optout.store');
 
+// Previzualizare internă a scenei 3D din hero — doar în modul de depanare.
+if (config('app.debug')) {
+    Route::view('/_dev/hero', 'dev.hero');
+}
+
 require __DIR__.'/admin.php';
 require __DIR__.'/assistant.php';
 
@@ -32,6 +37,7 @@ foreach ($locales as $code => $l) {
         Route::get('/'.$l['segments']['technologies'].'/{slug}', [TechnologyController::class, 'show'])->where('slug', '[a-z0-9\-]+')->name('technology');
         Route::get('/'.$l['segments']['services'].'/{slug}', [PageController::class, 'service'])->where('slug', '[a-z0-9\-]+')->name('service');
         Route::get('/'.$l['segments']['projects'].'/{slug}', [PageController::class, 'project'])->where('slug', '[a-z0-9\-]+')->name('project');
+        Route::get('/'.($l['segments']['lab'] ?? 'engineering-lab'), [\App\Http\Controllers\LabController::class, 'show'])->name('lab');
         // Paginile pot avea un nivel de subpagini (grup/fepo, resurse-tehnice/ghid).
         Route::get('/{slug}', [PageController::class, 'show'])->where('slug', '[a-z0-9\-]+(?:/[a-z0-9\-]+)?')->name('page');
     });

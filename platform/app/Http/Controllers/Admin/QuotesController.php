@@ -15,7 +15,8 @@ class QuotesController extends Controller
 {
     private function filtered(Request $r)
     {
-        $q = QuoteRequest::query()->visibleTo($r->user())->with(['assignee', 'owner', 'technology'])->withCount('files')->latest();
+        $q = QuoteRequest::query()->visibleTo($r->user())->with(['assignee', 'owner', 'technology'])->withCount('files')
+            ->withCount(['files as files_warn_count' => fn ($f) => $f->whereIn('scan_status', ['flagged', 'infected', 'error'])])->latest();
         if ($c = $r->query('company')) {
             $q->where('company_id', (int) $c);
         }
@@ -28,6 +29,12 @@ class QuotesController extends Controller
         if ($k = $r->query('kind')) {
             $q->where('kind', $k);
         }
+        if (($pt = $r->query('project_type')) && is_string($pt) && array_key_exists($pt, QuoteRequest::PROJECT_TYPES)) {
+            $q->where('project_type', $pt);
+        }
+        if ($r->query('scan') === 'atentie') {
+            $q->whereHas('files', fn ($f) => $f->whereIn('scan_status', ['flagged', 'infected', 'error']));
+        }
         if ($a = $r->query('assignee')) {
             $a === 'none' ? $q->whereNull('assignee_id') : $q->where('assignee_id', (int) $a);
         }
@@ -39,7 +46,8 @@ class QuotesController extends Controller
         }
         if ($term = trim((string) $r->query('q'))) {
             $like = '%'.addcslashes($term, '%_\\').'%';
-            $q->where(fn ($w) => $w->where('reference', 'like', $like)->orWhere('name', 'like', $like)->orWhere('company', 'like', $like)->orWhere('email', 'like', $like)->orWhere('description', 'like', $like));
+            $q->where(fn ($w) => $w->where('reference', 'like', $like)->orWhere('name', 'like', $like)->orWhere('company', 'like', $like)->orWhere('email', 'like', $like)->orWhere('description', 'like', $like)
+                ->orWhere('part_name', 'like', $like)->orWhere('vat', 'like', $like));
         }
 
         return $q;
@@ -112,14 +120,18 @@ class QuotesController extends Controller
         abort_unless($file->quote_request_id === $quote->id, 404);
         $path = storage_path('app/private/'.$file->path);
         abort_unless(is_file($path), 404);
-        AuditLog::record('cerere.fisier_descarcat', $quote, ['fisier' => $file->original_name]);
-        $inline = $request->boolean('view') && in_array($file->mime, ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'], true);
+        // Un fișier marcat ca infectat de antivirus nu se descarcă din panou.
+        abort_if($file->scan_status === 'infected', 403, 'Fișier marcat ca infectat de scanarea antivirus.');
+        AuditLog::record('cerere.fisier_descarcat', $quote, ['fisier' => $file->original_name, 'scan' => $file->scan_status]);
+
+        // Întotdeauna ca atașament, cu tip neutru: fișierele clienților nu sunt afișate și nu sunt executate în browser.
+        $ascii = preg_replace('/[^A-Za-z0-9._\-]+/', '_', \Illuminate\Support\Str::ascii($file->original_name)) ?: 'fisier';
 
         return response()->file($path, [
-            'Content-Type' => $inline ? $file->mime : 'application/octet-stream',
-            'Content-Disposition' => ($inline ? 'inline' : 'attachment').'; filename="'.addcslashes($file->original_name, '"\\').'"',
+            'Content-Type' => 'application/octet-stream',
+            'Content-Disposition' => 'attachment; filename="'.$ascii.'"; filename*=UTF-8\'\''.rawurlencode($file->original_name),
             'X-Content-Type-Options' => 'nosniff',
-            'Content-Security-Policy' => "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
+            'Content-Security-Policy' => "default-src 'none'; sandbox",
             'Cache-Control' => 'private, no-store',
         ]);
     }
@@ -128,7 +140,7 @@ class QuotesController extends Controller
     {
         $rows = $this->filtered($request)->get();
         AuditLog::record('cerere.export', null, ['randuri' => $rows->count(), 'filtre' => $request->query()]);
-        $cols = ['reference' => 'Număr', 'created_at' => 'Data', 'kind' => 'Tip', 'status' => 'Stare', 'name' => 'Nume', 'company' => 'Companie', 'email' => 'Email', 'phone' => 'Telefon', 'city' => 'Localitate', 'part_type' => 'Tip piese', 'material' => 'Material', 'process' => 'Execuție', 'quantity' => 'Cantitate', 'weight' => 'Greutate', 'dimensions' => 'Dimensiuni', 'deadline' => 'Termen', 'description' => 'Descriere', 'marketing_consent' => 'Acord marketing', 'source' => 'Sursa', 'assignee' => 'Responsabil', 'files_count' => 'Fișiere'];
+        $cols = ['reference' => 'Număr', 'created_at' => 'Data', 'kind' => 'Tip', 'status' => 'Stare', 'name' => 'Nume', 'company' => 'Companie', 'email' => 'Email', 'phone' => 'Telefon', 'city' => 'Localitate', 'vat' => 'CUI / TVA', 'delivery_country' => 'Țara', 'position' => 'Funcție', 'website' => 'Website', 'project_type' => 'Tip proiect', 'needs_consulting' => 'Consultanță', 'part_name' => 'Piesa', 'material' => 'Material', 'thickness' => 'Grosime', 'dimensions' => 'Dimensiuni', 'tolerances' => 'Toleranțe', 'quantity' => 'Cantitate', 'annual_volume' => 'Volum anual', 'operations' => 'Operațiuni', 'die_type' => 'Tip ștanță', 'press_specs' => 'Presa', 'deadline' => 'Termen', 'deadline_note' => 'Detalii termen', 'special_requirements' => 'Cerințe speciale', 'description' => 'Descriere', 'message' => 'Mesaj', 'drawing_after_nda' => 'NDA', 'marketing_consent' => 'Acord marketing', 'source' => 'Sursa', 'utm_source' => 'utm_source', 'utm_medium' => 'utm_medium', 'utm_campaign' => 'utm_campaign', 'landing' => 'Pagina de intrare', 'referrer' => 'Proveniență', 'assignee' => 'Responsabil', 'files_count' => 'Fișiere'];
         $esc = function ($v) {
             $v = (string) $v;
             // Neutralise spreadsheet formulas (CSV injection).
@@ -151,15 +163,19 @@ class QuotesController extends Controller
                         'deadline' => $r->deadline?->format('Y-m-d'),
                         'assignee' => $r->assignee?->name,
                         'marketing_consent' => $r->marketing_consent ? 'da' : 'nu',
-                        'part_type' => QuoteRequest::PART_TYPES[$r->part_type] ?? $r->part_type,
-                        'process' => QuoteRequest::PROCESSES[$r->process] ?? $r->process,
+                        'project_type' => $r->projectTypeLabel(),
+                        'operations' => implode(', ', $r->operationLabels()),
+                        'die_type' => QuoteRequest::DIE_TYPES[$r->die_type] ?? $r->die_type,
+                        'needs_consulting' => $r->needs_consulting ? 'da' : 'nu',
+                        'drawing_after_nda' => $r->drawing_after_nda ? 'da' : 'nu',
+                        'utm_source', 'utm_medium', 'utm_campaign', 'landing', 'referrer' => data_get($r->meta, $c),
                         default => $r->{$c},
                     });
                 }
                 fwrite($out, implode(';', $line)."\n");
             }
             fclose($out);
-        }, 'cereri-argento-'.now()->format('Y-m-d-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, 'cereri-fepo-'.now()->format('Y-m-d-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function destroy(Request $request, QuoteRequest $quote)

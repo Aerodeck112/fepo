@@ -14,7 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // cPanel hosts are often behind a reverse proxy / CDN that terminates TLS.
         $middleware->trustProxies(at: env('TRUSTED_PROXIES', '*'));
-        $middleware->web(append: [SecurityHeaders::class]);
+        $middleware->web(append: [SecurityHeaders::class, \App\Http\Middleware\CaptureAttribution::class]);
         $middleware->alias([
             'admin.auth' => \App\Http\Middleware\AdminAuthenticate::class,
             'admin.can' => \App\Http\Middleware\AdminCan::class,

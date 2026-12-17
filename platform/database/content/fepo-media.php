@@ -1,0 +1,30 @@
+<?php
+
+/* Fotografiile reale preluate din arhiva site-ului vechi (legacy-backup/): fișier => [text alternativ, dosar]. */
+return [
+    'logo-fepo.png' => ['FEPO steel engineering', 'identitate'],
+    'simbol-fepo.png' => ['Simbolul FEPO', 'identitate'],
+    'logo-argento-alb.png' => ['Argento Group', 'identitate'],
+    'logo-elgarom-alb.png' => ['ELGAROM', 'identitate'],
+    'logo-grup-simex.png' => ['Grup Simex', 'identitate'],
+    'stanta-progresiva-balama-100.jpg' => ['Ștanță progresivă Balama 100, vedere frontală', 'proiecte'],
+    'matrita-asamblat-balama-100.jpg' => ['Matriță asamblat Balama 100, cu cep de prindere', 'proiecte'],
+    'stanta-progresiva-perforare-debitare.jpg' => ['Ștanță progresivă de perforare și debitare, cu coloane de ghidare', 'proiecte'],
+    'stanta-progresiva-elemente-metalice.jpg' => ['Ștanță progresivă pentru elemente metalice, vedere frontală', 'proiecte'],
+    'stanta-progresiva-elemente-metalice-izometric.jpg' => ['Ștanță progresivă pentru elemente metalice, cu arcuri și coloane de ghidare', 'proiecte'],
+    'stanta-perforare-debitare-pastile.jpg' => ['Ștanță de perforare și debitare cu pastile interschimbabile', 'proiecte'],
+    'echipa-analiza-desen.jpg' => ['Echipa FEPO analizează desenul de ansamblu al unei ștanțe', 'atelier'],
+    'ajustare-stanta-atelier.jpg' => ['Ajustarea unei ștanțe în atelierul FEPO', 'atelier'],
+    'asamblare-stanta.jpg' => ['Asamblarea componentelor unei ștanțe', 'atelier'],
+    'verificare-piesa-stanta.jpg' => ['Verificarea unei piese îndoite deasupra plăcii active', 'atelier'],
+    'arcuri-stanta-detaliu.jpg' => ['Detaliu cu arcurile și coloanele de ghidare ale unei ștanțe', 'atelier'],
+    'masurare-centru-prelucrare.jpg' => ['Măsurare cu ceas comparator pe centrul de prelucrare', 'atelier'],
+    'desen-tehnic-subler.jpg' => ['Desen tehnic FEPO pentru o placă de tăiere, cu șubler', 'proiectare'],
+    'desen-si-stanta.jpg' => ['Desenul tehnic comparat cu ștanța executată', 'proiectare'],
+    'echipa-planificare.jpg' => ['Echipa FEPO planifică un proiect la tablă', 'proiectare'],
+    'proiectare-cad.jpg' => ['Inginer FEPO proiectând o ștanță în CAD 3D', 'proiectare'],
+    'analiza-desen-masa.jpg' => ['Analiza desenului de ansamblu, cu șublerul pe masă', 'proiectare'],
+    'desen-langa-stanta.jpg' => ['Desenul de ansamblu ținut lângă ștanța în lucru', 'proiectare'],
+    'maini-pe-stanta.jpg' => ['Reglarea unei ștanțe cu arcuri roșii', 'atelier'],
+    'cartus-desen-fepo.jpg' => ['Indicatorul unui desen tehnic „Fepo Steel Engineering”', 'proiectare'],
+];

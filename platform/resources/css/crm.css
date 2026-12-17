@@ -1,0 +1,95 @@
+/* CRM – se încarcă doar pe paginile /admin/crm, peste admin.css (aceleași variabile și componente). */
+
+.crm-cols { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+@media (max-width: 1100px) { .crm-cols { grid-template-columns: minmax(0, 1fr); } }
+.row-line { margin: 0.45rem 0; }
+.crm-inline-form { margin-bottom: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--zinc-50); }
+.crm-details > summary { cursor: pointer; font-weight: 650; padding: 0.35rem 0; }
+.crm-details > summary h2 { display: inline; margin: 0; }
+.crm-details[open] > summary { margin-bottom: 1rem; }
+.crm-fieldset { border: 1px solid var(--zinc); padding: 1rem 1rem 0; margin: 0 0 1rem; min-width: 0; }
+.crm-fieldset legend { font-weight: 650; font-size: 0.88rem; padding: 0 0.4rem; }
+.crm-token { display: inline-block; padding: 0.4rem 0.6rem; background: var(--zinc-50); border: 1px solid var(--zinc); font-family: ui-monospace, Menlo, Consolas, monospace; word-break: break-all; }
+.files { margin: 0 0 1rem; padding-left: 1.1rem; }
+.files li { margin: 0.3rem 0; word-break: break-word; }
+
+/* etape: un singur accent care urcă spre „aprobat”, roșu doar pentru „pierdut” */
+.stage { border-left-width: 4px; }
+.stage--cerere_noua { border-left-color: #1d2a5e; }
+.stage--in_analiza, .stage--documentatie_incompleta, .stage--evaluare_tehnica { border-left-color: var(--otel); }
+.stage--in_pregatire_oferta, .stage--oferta_transmisa, .stage--negociere { border-left-color: #c99700; }
+.stage--aprobat, .stage--in_executie, .stage--finalizat { border-left-color: #0b7a69; }
+.stage--pierdut { border-left-color: var(--eroare); }
+
+/* kanban */
+.kanban { display: flex; gap: 0.75rem; overflow-x: auto; padding: 0.25rem 0.25rem 1rem; align-items: flex-start; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.kanban__col { flex: 0 0 272px; max-width: 86vw; background: var(--zinc-50); border: 1px solid var(--zinc); border-top: 4px solid var(--otel); scroll-snap-align: start; display: flex; flex-direction: column; max-height: calc(100vh - 150px); min-height: 220px; }
+.kanban__col--cerere_noua { border-top-color: #1d2a5e; }
+.kanban__col--in_pregatire_oferta, .kanban__col--oferta_transmisa, .kanban__col--negociere { border-top-color: #c99700; }
+.kanban__col--aprobat, .kanban__col--in_executie, .kanban__col--finalizat { border-top-color: #0b7a69; }
+.kanban__col--pierdut { border-top-color: var(--eroare); }
+.kanban__head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.65rem 0.75rem; position: sticky; top: 0; }
+.kanban__head h2 { font-size: 0.92rem; margin: 0; }
+.kanban__head .badge { background: var(--grafit); color: #fff; }
+.kanban__list { flex: 1; overflow-y: auto; padding: 0 0.5rem 0.5rem; display: grid; gap: 0.5rem; align-content: start; min-height: 90px; }
+.kanban__col.is-over { outline: 3px solid var(--teal); outline-offset: -3px; background: #fff8dc; }
+.kanban__more { padding: 0 0.75rem 0.6rem; margin: 0; }
+.kcard { background: var(--alb); border: 1px solid var(--zinc); border-left: 4px solid var(--zinc); padding: 0.6rem 0.65rem; }
+.kcard[draggable='true'] { cursor: grab; }
+.kcard.is-dragging { opacity: 0.45; }
+.kcard.is-saving { opacity: 0.7; }
+.kcard--ridicata { border-left-color: #e0a81e; }
+.kcard--urgenta, .kcard--late { border-left-color: var(--eroare); }
+.kcard h3 { font-size: 0.92rem; margin: 0 0 0.2rem; font-stretch: 100%; }
+.kcard h3 a { text-decoration: none; }
+.kcard h3 a:hover { text-decoration: underline; }
+.kcard p { margin: 0.15rem 0; word-break: break-word; }
+.kcard__meta { display: flex; flex-wrap: wrap; gap: 0.15rem 0.6rem; align-items: center; }
+.kcard__move { display: flex; gap: 0.35rem; margin-top: 0.5rem; }
+.kcard__move .select { min-height: 32px; padding: 0.2rem 0.4rem; font-size: 0.82rem; min-width: 0; }
+@media (max-width: 760px) { .kanban__col { flex-basis: 82vw; max-height: none; } }
+
+/* sarcini */
+.task { display: flex; gap: 0.75rem; justify-content: space-between; align-items: flex-start; padding: 0.6rem 0; border-bottom: 1px solid var(--zinc-50); }
+.task p { margin: 0.15rem 0 0; }
+.task form { margin: 0; flex: none; }
+.task--done strong { text-decoration: line-through; color: var(--otel); }
+
+/* istoric */
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline__item { padding: 0.65rem 0 0.65rem 0.9rem; border-left: 3px solid var(--zinc); margin-left: 0.2rem; }
+.timeline__item + .timeline__item { border-top: 1px solid var(--zinc-50); }
+.timeline__item p { margin: 0 0 0.25rem; }
+.timeline__item--schimbare_etapa { border-left-color: #c99700; }
+.timeline__item--apel, .timeline__item--email, .timeline__item--intalnire { border-left-color: #0b7a69; }
+.timeline__item--sistem { border-left-color: var(--zinc); color: var(--otel); }
+
+/* bare SVG (rapoarte, panou) */
+.bars { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.bars th { text-align: left; font-weight: 560; padding: 0.3rem 0.6rem 0.3rem 0; width: 38%; word-break: break-word; vertical-align: middle; }
+.bars td { padding: 0.3rem 0; vertical-align: middle; }
+.bars td.num { text-align: right; font-variant-numeric: tabular-nums; padding-left: 0.6rem; white-space: nowrap; width: 1%; }
+.bars__bar svg { display: block; width: 100%; height: 14px; background: var(--zinc-50); }
+.bars__bar rect { fill: var(--grafit-3); }
+.bars__bar rect.stage-fill--cerere_noua { fill: #1d2a5e; }
+.bars__bar rect.stage-fill--in_pregatire_oferta, .bars__bar rect.stage-fill--oferta_transmisa, .bars__bar rect.stage-fill--negociere { fill: #c99700; }
+.bars__bar rect.stage-fill--aprobat, .bars__bar rect.stage-fill--in_executie, .bars__bar rect.stage-fill--finalizat { fill: #0b7a69; }
+.bars__bar rect.stage-fill--pierdut { fill: var(--eroare); }
+
+/* calendar */
+.cal { width: 100%; min-width: 760px; border-collapse: collapse; table-layout: fixed; font-size: 0.85rem; }
+.cal th { background: var(--zinc-50); color: var(--otel); font-weight: 620; font-size: 0.8rem; padding: 0.5rem; text-align: left; }
+.cal__day { border: 1px solid var(--zinc-50); vertical-align: top; height: 7.2rem; padding: 0.35rem; }
+.cal__day--out { background: #fafbfb; color: var(--otel); }
+.cal__day--today { box-shadow: inset 0 0 0 2px var(--teal); }
+.cal__num { display: block; font-weight: 650; font-variant-numeric: tabular-nums; margin-bottom: 0.2rem; }
+.cal__event { display: block; padding: 0.15rem 0.35rem; margin-bottom: 0.2rem; background: #e8ebf6; border-left: 3px solid #1d2a5e; color: var(--grafit); text-decoration: none; overflow-wrap: anywhere; }
+a.cal__event:hover { text-decoration: underline; }
+.cal__event--opp { background: #fdf3dc; border-left-color: #c99700; }
+.cal__event--late { background: #fbeeed; border-left-color: var(--eroare); }
+.cal__event--done { background: var(--zinc-50); border-left-color: var(--otel); color: var(--otel); text-decoration: line-through; }
+.cal__time { font-variant-numeric: tabular-nums; font-weight: 620; }
+.cal__legend { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.cal__legend .cal__event { display: inline-block; margin: 0; }
+
+@media (prefers-reduced-motion: reduce) { .kanban { scroll-behavior: auto; } }

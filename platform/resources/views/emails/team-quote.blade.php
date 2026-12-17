@@ -1,28 +1,63 @@
 @php
-    $rows = [
-        'Număr' => $q->reference, 'Tip' => $q->kind === 'contact' ? 'Mesaj (formular scurt)' : 'Cerere de ofertă',
-        'Intrare' => \App\Models\QuoteRequest::ENTRIES[$q->entry] ?? null,
-        'Responsabil' => trim(($q->owner?->name ?? 'nealocată').($q->assignee ? ' – '.$q->assignee->name : '')),
-        'Implicate' => $q->companies->where('pivot.role', 'implicat')->pluck('name')->implode(', ') ?: null,
-        'Limba clientului' => strtoupper((string) $q->locale), 'Țara de livrare' => $q->delivery_country,
-        'Nume' => $q->name, 'Companie' => $q->company, 'Email' => $q->email, 'Telefon' => $q->phone, 'Localitate' => $q->city,
-        'Proces' => \App\Models\QuoteRequest::PROCESSES[$q->process] ?? null, 'Finisaj' => \App\Models\QuoteRequest::FINISHES[$q->finish] ?? null,
-        'Tip reper' => \App\Models\QuoteRequest::PART_TYPES[$q->part_type] ?? null, 'Aplicație' => $q->application,
-        'Material' => $q->material, 'Grosime' => $q->thickness, 'Dimensiuni' => $q->dimensions, 'Toleranțe' => $q->tolerances,
-        'Volum anual' => $q->annual_volume, 'Lot' => $q->lot_size, 'Cantitate' => $q->quantity, 'Greutate' => $q->weight,
-        'Termen' => trim(($q->deadline?->format('d.m.Y') ?? '').' '.($q->deadline_note ?? '')),
-        'Recomandare' => $q->needs_recommendation ? 'Clientul cere recomandarea procesului' : null,
-        'NDA' => $q->drawing_after_nda ? 'Desenul vine după acordul de confidențialitate' : null,
-        'Sursa' => $q->source, 'Marketing' => $q->marketing_consent ? 'Acord dat' : 'Fără acord',
-    ];
+    use App\Models\QuoteRequest;
+    $isContact = $q->kind === 'contact';
+    $deadline = trim(($q->deadline?->format('d.m.Y') ?? '').' '.($q->deadline_note ?? ''));
+    $attr = $q->attribution();
+    $flagged = $q->files->whereIn('scan_status', ['flagged', 'infected', 'error']);
 @endphp
 @component('emails._layout', ['title' => $q->reference])
-<h1 style="font-size:20px;margin:0 0 16px;color:#0F1011">{{ $q->kind === 'contact' ? 'Mesaj nou' : 'Cerere de ofertă nouă' }} – {{ $q->reference }}</h1>
-<table role="presentation" width="100%" cellpadding="6" cellspacing="0" style="border-collapse:collapse;font-size:14px">
-@foreach ($rows as $k => $v)@if ($v)<tr><td style="color:#5c666e;width:130px;border-bottom:1px solid #eef0f1;vertical-align:top">{{ $k }}</td><td style="border-bottom:1px solid #eef0f1">{{ $v }}</td></tr>@endif @endforeach
+<h1 style="font-size:20px;margin:0 0 6px;color:#0B1020">{{ $isContact ? 'Mesaj nou' : 'Cerere de ofertă nouă' }} – {{ $q->reference }}</h1>
+<p style="margin:0 0 4px;color:#465064;font-size:13px">Primită {{ $q->created_at?->format('d.m.Y H:i') }}@if ($q->projectTypeLabel()) · {{ $q->projectTypeLabel() }}@endif</p>
+@if ($q->needs_consulting)<p style="margin:12px 0 0;padding:10px 12px;background:#E3ECFB;border-left:4px solid #0E4FC1"><strong>Clientul cere consultanță tehnică:</strong> nu cunoaște toate detaliile.</p>@endif
+@if ($q->drawing_after_nda)<p style="margin:12px 0 0;padding:10px 12px;background:#FFF6DB;border-left:4px solid #B7791F"><strong>NDA:</strong> clientul trimite desenele după semnarea unui acord de confidențialitate.</p>@endif
+
+@include('emails._rfq-rows', ['title' => 'Companie și contact', 'rows' => [
+    'Companie' => $q->company, 'CUI / TVA' => $q->vat, 'Țara' => $q->delivery_country ? country_name($q->delivery_country, 'ro').' ('.$q->delivery_country.')' : null,
+    'Localitate' => $q->city, 'Website' => $q->website,
+    'Persoană de contact' => $q->name, 'Funcție' => $q->position, 'Email' => $q->email, 'Telefon' => $q->phone,
+    'Limba clientului' => strtoupper((string) $q->locale), 'Acord marketing' => $q->marketing_consent ? 'Da' : 'Nu',
+]])
+
+@if (! $isContact)
+@include('emails._rfq-rows', ['title' => 'Proiect și specificații tehnice', 'rows' => [
+    'Tipul proiectului' => $q->projectTypeLabel(),
+    'Denumirea piesei' => $q->part_name, 'Material' => $q->material, 'Grosime' => $q->thickness,
+    'Dimensiuni aproximative' => $q->dimensions, 'Toleranțe solicitate' => $q->tolerances,
+    'Cantitate estimată' => $q->quantity, 'Volum anual' => $q->annual_volume,
+    'Tipul operațiunii' => implode(', ', $q->operationLabels()), 'Tipul ștanței' => QuoteRequest::DIE_TYPES[$q->die_type] ?? null,
+    'Specificațiile presei' => $q->press_specs, 'Termen estimat' => $deadline,
+    'Cerințe speciale' => $q->special_requirements,
+]])
+@endif
+
+@if ($q->description)
+<h2 style="font-size:13px;margin:22px 0 6px;color:#0E4FC1;text-transform:uppercase;letter-spacing:.08em">{{ $isContact ? 'Mesaj' : 'Descriere' }}</h2>
+<p style="white-space:pre-wrap;margin:0">{{ $q->description }}</p>
+@endif
+@if ($q->message)
+<h2 style="font-size:13px;margin:22px 0 6px;color:#0E4FC1;text-transform:uppercase;letter-spacing:.08em">Mesaj suplimentar</h2>
+<p style="white-space:pre-wrap;margin:0">{{ $q->message }}</p>
+@endif
+
+@if ($q->files->isNotEmpty())
+<h2 style="font-size:13px;margin:22px 0 6px;color:#0E4FC1;text-transform:uppercase;letter-spacing:.08em">Documentație ({{ $q->files->count() }})</h2>
+{{-- Fișierele tehnice nu se atașează niciodată la email: se descarcă doar din administrare, după autentificare. --}}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:14px;border-top:2px solid #0B1020">
+@foreach ($q->files as $f)
+<tr><td style="padding:7px 10px 7px 0;border-bottom:1px solid #DDE2EA">{{ $f->original_name }}</td><td style="padding:7px 0;border-bottom:1px solid #DDE2EA;color:#465064;white-space:nowrap;text-align:right">{{ number_format($f->size / 1048576, 2, ',', '.') }} MB · {{ QuoteRequest::SCAN_STATUSES[$f->scan_status] ?? 'neverificat' }}</td></tr>
+@endforeach
 </table>
-<h2 style="font-size:16px;margin:20px 0 8px">Descriere</h2>
-<p style="white-space:pre-wrap;margin:0 0 16px">{{ $q->description }}</p>
-@if ($q->files->isNotEmpty())<p style="margin:0 0 16px">Fișiere atașate: {{ $q->files->count() }} (disponibile doar în panoul de administrare).</p>@endif
-<p><a href="{{ url('/admin/cereri/'.$q->id) }}" style="display:inline-block;background:#FFC40E;color:#0F1011;padding:12px 18px;text-decoration:none;font-weight:bold">Deschide cererea în administrare</a></p>
+<p style="margin:8px 0 0;color:#465064;font-size:13px">Fișierele nu sunt atașate la acest email. Le descărcați din panoul de administrare.</p>
+@if ($flagged->isNotEmpty())<p style="margin:8px 0 0;padding:10px 12px;background:#FCEDEC;border-left:4px solid #B3261E"><strong>Atenție:</strong> {{ $flagged->count() }} fișier(e) cu avertisment la verificare. Vedeți detaliile în administrare înainte de a le deschide.</p>@endif
+@endif
+
+@include('emails._rfq-rows', ['title' => 'Sursa cererii', 'rows' => [
+    'Formular' => $q->source,
+    'Responsabil' => $q->assignee?->name,
+    'utm_source' => $attr['utm_source'] ?? null, 'utm_medium' => $attr['utm_medium'] ?? null, 'utm_campaign' => $attr['utm_campaign'] ?? null,
+    'utm_term' => $attr['utm_term'] ?? null, 'utm_content' => $attr['utm_content'] ?? null,
+    'Pagina de intrare' => $attr['landing'] ?? null, 'Site de proveniență' => $attr['referrer'] ?? null,
+]])
+
+<p style="margin:24px 0 0"><a href="{{ url('/admin/cereri/'.$q->id) }}" style="display:inline-block;background:#0E4FC1;color:#ffffff;padding:12px 18px;text-decoration:none;font-weight:bold">Deschide cererea în administrare</a></p>
 @endcomponent

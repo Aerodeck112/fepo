@@ -17,7 +17,66 @@ class QuoteRequest extends Model
         'assigned_at' => 'datetime',
         'needs_recommendation' => 'boolean',
         'drawing_after_nda' => 'boolean',
+        'needs_consulting' => 'boolean',
+        'operations' => 'array',
     ];
+
+    /** Configuratorul RFQ: tipul proiectului (chei ASCII, stocate în `project_type`). */
+    public const PROJECT_TYPES = [
+        'proiectare_stanta' => 'Proiectare ștanță',
+        'fabricare_stanta' => 'Fabricare ștanță',
+        'proiectare_fabricare_stanta' => 'Proiectare și fabricare ștanță',
+        'matrita' => 'Matriță (proiectare și/sau fabricare)',
+        'analiza_tehnica' => 'Analiză tehnică / studiu de fezabilitate',
+        'alt_proiect' => 'Alt proiect industrial',
+    ];
+
+    /** Tipul operațiunii (selecție multiplă, stocată ca listă JSON în `operations`). */
+    public const OPERATIONS = [
+        'decupare' => 'Decupare',
+        'perforare' => 'Perforare',
+        'indoire' => 'Îndoire',
+        'ambutisare' => 'Ambutisare',
+        'fasonare' => 'Fasonare',
+        'combinata_progresiva' => 'Combinată / progresivă',
+        'nu_stiu' => 'Nu știu',
+    ];
+
+    public const DIE_TYPES = [
+        'simpla' => 'Simplă',
+        'combinata' => 'Combinată',
+        'progresiva' => 'Progresivă',
+        'transfer' => 'Transfer',
+        'nu_stiu' => 'Nu știu',
+    ];
+
+    /** Rezultatul verificării fișierelor (quote_files.scan_status). */
+    public const SCAN_STATUSES = [
+        'not_scanned' => 'Nescanat antivirus',
+        'clean' => 'Scanat: curat',
+        'flagged' => 'Atenție: conținut activ',
+        'infected' => 'INFECTAT',
+        'error' => 'Scanare eșuată',
+    ];
+
+    /** Cheile de atribuire păstrate în `meta` (vezi App\Http\Middleware\CaptureAttribution). */
+    public const ATTRIBUTION_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'landing', 'referrer'];
+
+    public function projectTypeLabel(): ?string
+    {
+        return $this->project_type ? (self::PROJECT_TYPES[$this->project_type] ?? $this->project_type) : null;
+    }
+
+    /** Etichetele operațiunilor alese, în ordinea din formular. */
+    public function operationLabels(): array
+    {
+        return array_values(array_intersect_key(self::OPERATIONS, array_flip((array) $this->operations)));
+    }
+
+    public function attribution(): array
+    {
+        return array_filter(array_intersect_key((array) $this->meta, array_flip(self::ATTRIBUTION_KEYS)), fn ($v) => $v !== null && $v !== '');
+    }
 
     /** Cele două puncte de intrare din brief. */
     public const ENTRIES = [
@@ -122,14 +181,14 @@ class QuoteRequest extends Model
     }
 
     /**
-     * Unique, human readable reference: ARG-2026-00042.
+     * Unique, human readable reference: RFQ-2026-00042 for quote requests, MSG-2026-00043 for contact messages.
      * Generated inside the insert transaction from the auto-increment id, so it can never collide.
      */
     public static function createWithReference(array $attributes): self
     {
         return DB::transaction(function () use ($attributes) {
             $q = self::create($attributes + ['reference' => 'TMP-'.bin2hex(random_bytes(8))]);
-            $q->reference = sprintf('ARG-%s-%05d', now()->format('Y'), $q->id);
+            $q->reference = sprintf('%s-%s-%05d', $q->kind === 'contact' ? 'MSG' : 'RFQ', now()->format('Y'), $q->id);
             $q->save();
 
             return $q;

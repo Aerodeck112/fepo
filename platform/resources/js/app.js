@@ -2,6 +2,7 @@ import { initConsent, track } from './consent.js';
 import { initWizard } from './wizard.js';
 import { t } from './i18n.js';
 import { initMotion } from './motion.js';
+import { initHome } from './home.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -163,4 +164,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initWizard();
   initAssistant();
   initMotion();
+  initHome();
 });

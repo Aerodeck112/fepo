@@ -9,13 +9,13 @@ return [
     // Available languages. Which ones are visible is set in the admin (setting locales.enabled).
     // 'segments' are the translated URL parts for routes that are not CMS pages.
     'locales' => [
-        'ro' => ['name' => 'Română', 'prefix' => '', 'og' => 'ro_RO', 'segments' => ['technologies' => 'tehnologii', 'services' => 'servicii', 'projects' => 'proiecte', 'sent' => 'solicita-oferta/trimisa']],
-        'en' => ['name' => 'English', 'prefix' => 'en', 'og' => 'en_GB', 'segments' => ['technologies' => 'technologies', 'services' => 'services', 'projects' => 'projects', 'sent' => 'request-sent']],
-        'de' => ['name' => 'Deutsch', 'prefix' => 'de', 'og' => 'de_DE', 'segments' => ['technologies' => 'technologien', 'services' => 'leistungen', 'projects' => 'projekte', 'sent' => 'anfrage-gesendet']],
-        'hu' => ['name' => 'Magyar', 'prefix' => 'hu', 'og' => 'hu_HU', 'segments' => ['technologies' => 'technologiak', 'services' => 'szolgaltatasok', 'projects' => 'projektek', 'sent' => 'ajanlatkeres-elkuldve']],
-        'bg' => ['name' => 'Български', 'prefix' => 'bg', 'og' => 'bg_BG', 'segments' => ['technologies' => 'tehnologii', 'services' => 'uslugi', 'projects' => 'proekti', 'sent' => 'zapitvane-izprateno']],
-        'it' => ['name' => 'Italiano', 'prefix' => 'it', 'og' => 'it_IT', 'segments' => ['technologies' => 'tecnologie', 'services' => 'servizi', 'projects' => 'progetti', 'sent' => 'richiesta-inviata']],
-        'fr' => ['name' => 'Français', 'prefix' => 'fr', 'og' => 'fr_FR', 'segments' => ['technologies' => 'technologies', 'services' => 'services', 'projects' => 'projets', 'sent' => 'demande-envoyee']],
+        'ro' => ['name' => 'Română', 'prefix' => '', 'og' => 'ro_RO', 'segments' => ['technologies' => 'tehnologii', 'services' => 'servicii', 'projects' => 'proiecte', 'sent' => 'solicita-oferta/trimisa', 'lab' => 'engineering-lab']],
+        'en' => ['name' => 'English', 'prefix' => 'en', 'og' => 'en_GB', 'segments' => ['technologies' => 'technologies', 'services' => 'services', 'projects' => 'projects', 'sent' => 'request-sent', 'lab' => 'engineering-lab']],
+        'de' => ['name' => 'Deutsch', 'prefix' => 'de', 'og' => 'de_DE', 'segments' => ['technologies' => 'technologien', 'services' => 'leistungen', 'projects' => 'projekte', 'sent' => 'anfrage-gesendet', 'lab' => 'engineering-lab']],
+        'hu' => ['name' => 'Magyar', 'prefix' => 'hu', 'og' => 'hu_HU', 'segments' => ['technologies' => 'technologiak', 'services' => 'szolgaltatasok', 'projects' => 'projektek', 'sent' => 'ajanlatkeres-elkuldve', 'lab' => 'engineering-lab']],
+        'bg' => ['name' => 'Български', 'prefix' => 'bg', 'og' => 'bg_BG', 'segments' => ['technologies' => 'tehnologii', 'services' => 'uslugi', 'projects' => 'proekti', 'sent' => 'zapitvane-izprateno', 'lab' => 'engineering-lab']],
+        'it' => ['name' => 'Italiano', 'prefix' => 'it', 'og' => 'it_IT', 'segments' => ['technologies' => 'tecnologie', 'services' => 'servizi', 'projects' => 'progetti', 'sent' => 'richiesta-inviata', 'lab' => 'engineering-lab']],
+        'fr' => ['name' => 'Français', 'prefix' => 'fr', 'og' => 'fr_FR', 'segments' => ['technologies' => 'technologies', 'services' => 'services', 'projects' => 'projets', 'sent' => 'demande-envoyee', 'lab' => 'engineering-lab']],
     ],
 
     'updates' => [
@@ -34,9 +34,19 @@ return [
     ],
 
     'uploads' => [
-        'quote_max_files' => 6,
-        'quote_max_kb' => 15360,
-        'quote_extensions' => ['pdf', 'step', 'stp', 'dxf', 'dwg', 'igs', 'iges', 'jpg', 'jpeg', 'png', 'webp'],
+        // Fișierele cererilor de ofertă (RFQ). Limitele PHP (upload_max_filesize, post_max_size) trebuie să fie cel puțin la fel de mari.
+        'quote_max_files' => 10,
+        'quote_max_kb' => 20480,            // per fișier: 20 MB
+        'quote_total_max_kb' => 61440,      // toate fișierele unei cereri: 60 MB
+        'quote_extensions' => ['pdf', 'dwg', 'dxf', 'step', 'stp', 'iges', 'igs', 'stl', 'jpg', 'jpeg', 'png', 'zip'],
+        'image_max_pixels' => 60000000,     // peste această rezoluție imaginea este respinsă (protecție la decodare)
+        // Arhive ZIP: verificate doar în citire, niciodată dezarhivate pe disc de formularul public.
+        'zip_max_entries' => 200,
+        'zip_max_uncompressed_kb' => 204800, // 200 MB în total, declarat în arhivă
+        'zip_max_ratio' => 100,              // raport necomprimat / comprimat (aplicat peste 1 MB necomprimat)
+        // Antivirus opțional: calea către clamscan / clamdscan. Fără ea, fișierele sunt marcate „not_scanned”.
+        'clamav_path' => env('CLAMAV_PATH'),
+        'clamav_timeout' => 60,
         'media_max_kb' => 20480,
         'document_max_kb' => 20480,
     ],

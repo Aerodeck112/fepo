@@ -1,5 +1,5 @@
 @php
-    $siteName = setting('seo.site_name', 'ARGENTO GROUP');
+    $siteName = setting('seo.site_name', 'FEPO');
     $metaTitle = $metaTitle ?? $siteName;
     $metaDescription = $metaDescription ?? lsetting('seo.default_description');
     $canonical = $canonical ?? url()->current();
@@ -26,7 +26,7 @@
     <meta property="og:locale" content="{{ config('fepo.locales.'.app()->getLocale().'.og', 'ro_RO') }}">
     @if ($ogImage)<meta property="og:image" content="{{ $ogImage->variantUrl(1200, 'webp') }}"><meta property="og:image:alt" content="{{ $ogImage->altText() }}">@endif
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="theme-color" content="#0F1011">
+    <meta name="theme-color" content="#03032B">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
@@ -37,15 +37,11 @@
         @if (isset($alternates[\App\Support\Locales::default()]))<link rel="alternate" hreflang="x-default" href="{{ $alternates[\App\Support\Locales::default()] }}">@endif
     @endif
     <script nonce="{{ csp_nonce() }}">(function(d){d.classList.replace('no-js','js');if(window.matchMedia&&(matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData)))d.classList.add('motion-reduce');})(document.documentElement);</script>
-    {{-- fonturile titlurilor și textului: preîncărcate, ca primul ecran să nu se rearanjeze la schimbarea fontului (CLS) --}}
-    @php
-        $fonts = ['node_modules/@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2', 'node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2',
-            app()->getLocale() === 'bg' ? 'node_modules/@fontsource-variable/montserrat/files/montserrat-cyrillic-wght-normal.woff2' : 'node_modules/@fontsource-variable/montserrat/files/montserrat-latin-ext-wght-normal.woff2'];
-    @endphp
+    @php $fonts = ['node_modules/@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-600-normal.woff2', 'node_modules/@fontsource/barlow/files/barlow-latin-400-normal.woff2']; @endphp
     @foreach ($fonts as $f)@php try { $fu = \Illuminate\Support\Facades\Vite::asset($f); } catch (\Throwable) { $fu = null; } @endphp
         @if ($fu)<link rel="preload" href="{{ $fu }}" as="font" type="font/woff2" crossorigin>@endif
     @endforeach
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/site.css', 'resources/js/app.js'])
     @stack('head')
     <script type="application/ld+json" nonce="{{ csp_nonce() }}">{!! json_encode(\App\Support\StructuredData::organization(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
     @foreach (($structured ?? []) as $sd)
@@ -60,6 +56,7 @@
     <main id="continut" tabindex="-1">
         @yield('content')
     </main>
+    @if (isset($page))@include('partials.title-block', ['title' => $page->title, 'updated' => $page->updated_at])@endif
     @include('partials.footer', ['logo' => $logoDark])
     @include('partials.consent')
     @include('partials.assistant')

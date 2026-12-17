@@ -2,12 +2,30 @@
     $u = auth()->user();
     $newQuotes = \App\Models\QuoteRequest::where('status', 'nou')->count();
     $failedMail = \App\Models\MailOutbox::whereIn('status', ['failed'])->count() + \App\Models\MailOutbox::where('status', 'pending')->where('attempts', '>', 0)->count();
+    $crmOn = $u->can_('crm.view');
+    $crmUnread = $crmOn ? \App\Models\Crm\CrmNotification::unreadFor($u) : 0;
+    $crmNewLeads = $crmOn ? \App\Models\Crm\CrmLead::query()->visibleTo($u)->where('status', 'nou')->count() : 0;
     $nav = [
         'General' => [
             ['admin.dashboard', 'Panou principal', 'dashboard', null],
             ['admin.quotes.index', 'Cereri de ofertă', 'quotes.view', $newQuotes ?: null],
             ['admin.offers.index', 'Oferte', 'offers.view', null],
             ['admin.rates.index', 'Tarife', 'rates.manage', null],
+        ],
+        'CRM' => [
+            ['admin.crm.dashboard', 'Panou CRM', 'crm.view', null],
+            ['admin.crm.opportunities.board', 'Pipeline (kanban)', 'crm.view', null],
+            ['admin.crm.opportunities.index', 'Oportunități', 'crm.view', null],
+            ['admin.crm.leads.index', 'Lead-uri', 'crm.view', $crmNewLeads ?: null],
+            ['admin.crm.companies.index', 'Companii', 'crm.view', null],
+            ['admin.crm.contacts.index', 'Contacte', 'crm.view', null],
+            ['admin.crm.projects.index', 'Proiecte', 'crm.view', null],
+            ['admin.crm.tasks.index', 'Sarcini', 'crm.view', null],
+            ['admin.crm.calendar', 'Calendar', 'crm.view', null],
+            ['admin.crm.reports.index', 'Rapoarte', 'crm.reports', null],
+            ['admin.crm.duplicates.index', 'Duplicate', 'crm.merge', null],
+            ['admin.crm.notifications.index', 'Notificări', 'crm.view', $crmUnread ?: null],
+            ['admin.crm.integration.index', 'Integrare grup (API)', 'crm.api', null],
         ],
         'Conținut' => [
             ['admin.pages.index', 'Pagini și secțiuni', 'content', null],
@@ -62,7 +80,8 @@
     <meta name="robots" content="noindex, nofollow">
     <title>@yield('title', 'Administrare') | {{ setting('company.name', 'ARGENTO GROUP') }}</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
-    @vite(['resources/css/admin.css', 'resources/js/admin.js'])
+    @vite(array_merge(['resources/css/admin.css', 'resources/js/admin.js'], request()->routeIs('admin.crm.*') ? ['resources/css/crm.css', 'resources/js/crm.js'] : []))
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
 <body>
 <div class="shell">
@@ -78,7 +97,7 @@
                             [$name, $param] = array_pad(explode(':', $route), 2, null);
                             $href = $param ? route($name, $param) : route($name);
                             $active = $cur === $href || str_starts_with($cur, rtrim($href, '/').'/');
-                            if ($route === 'admin.dashboard') { $active = $cur === $href; }
+                            if (in_array($route, ['admin.dashboard', 'admin.crm.dashboard'], true)) { $active = $cur === $href; }
                         @endphp
                         <a href="{{ $href }}" @if ($active) aria-current="page" @endif><span>{{ $label }}</span>@if ($badge)<span class="badge {{ $route === 'admin.settings.edit:smtp' ? 'badge--err' : '' }}">{{ $badge }}</span>@endif</a>
                     @endforeach

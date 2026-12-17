@@ -1,0 +1,6 @@
+/* doar pentru /_dev/hero */
+.dev-hero { margin: 0; background: #070A14; color: #cfd8ea; font-family: system-ui, sans-serif; }
+.dev-hero__scroll { height: 300vh; position: relative; }
+.dev-hero__sticky { position: sticky; top: 0; height: 100vh; background: radial-gradient(60% 55% at 50% 58%, #14204a 0%, #0a1026 45%, #070A14 78%); }
+.dev-hero__caption { position: absolute; left: 24px; bottom: 16px; margin: 0; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #0FE2E8; }
+.dev-hero__after { height: 60vh; display: grid; place-items: center; }

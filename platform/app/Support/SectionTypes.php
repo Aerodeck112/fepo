@@ -26,6 +26,39 @@ class SectionTypes
                 ]],
                 ['name' => 'note', 'label' => 'Notă sub ilustrație', 'type' => 'text', 'max' => 240],
             ]],
+            'story' => ['label' => 'De la idee la piesă – banda cu etape (Acasă)', 'fields' => [
+                $heading, $intro,
+                ['name' => 'items', 'label' => 'Etape', 'type' => 'repeater', 'fields' => [
+                    ['name' => 'title', 'label' => 'Etapă', 'type' => 'text', 'max' => 60],
+                ]],
+            ]],
+            'bom' => ['label' => 'Tabel de servicii (ca o listă de componente)', 'fields' => [
+                $heading, $intro,
+                ['name' => 'items', 'label' => 'Rânduri', 'type' => 'repeater', 'fields' => [
+                    ['name' => 'title', 'label' => 'Denumire', 'type' => 'text', 'max' => 120],
+                    ['name' => 'text', 'label' => 'Descriere', 'type' => 'textarea', 'max' => 300],
+                    ['name' => 'url', 'label' => 'Link ({page:cheie} sau adresă)', 'type' => 'text', 'max' => 300],
+                ]],
+            ]],
+            'process' => ['label' => 'Proces pe etape, cu fotografii', 'fields' => [
+                $heading, $intro,
+                ['name' => 'items', 'label' => 'Etape', 'type' => 'repeater', 'fields' => [
+                    ['name' => 'title', 'label' => 'Titlu etapă', 'type' => 'text', 'max' => 120],
+                    ['name' => 'text', 'label' => 'Descriere', 'type' => 'textarea', 'max' => 800],
+                    ['name' => 'image', 'label' => 'Fotografie', 'type' => 'media'],
+                ]],
+                ['name' => 'button_label', 'label' => 'Buton – text', 'type' => 'text', 'max' => 60],
+                ['name' => 'button_url', 'label' => 'Buton – link', 'type' => 'text', 'max' => 300],
+            ]],
+            'lab_teaser' => ['label' => 'Invitație în Engineering Lab', 'fields' => [
+                $heading,
+                ['name' => 'text', 'label' => 'Text', 'type' => 'textarea', 'max' => 500],
+                ['name' => 'button_label', 'label' => 'Buton – text', 'type' => 'text', 'max' => 60],
+                ['name' => 'note', 'label' => 'Notă (model ilustrativ)', 'type' => 'text', 'max' => 200],
+            ]],
+            'chain' => ['label' => 'Lanțul industrial Argento Group (companiile vin din „Companiile grupului”)', 'fields' => [
+                $heading, $intro,
+            ]],
             'intro' => ['label' => 'Text cu imagine', 'fields' => [
                 $heading,
                 ['name' => 'body', 'label' => 'Conținut', 'type' => 'markdown', 'max' => 6000],

@@ -1,51 +1,73 @@
-@import '@fontsource/bebas-neue/latin-400.css';
-@import '@fontsource/bebas-neue/latin-ext-400.css';
-@import '@fontsource-variable/montserrat/wght.css';
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-ext-400.css';
+@import '@fontsource/barlow/latin-500.css';
+@import '@fontsource/barlow/latin-ext-500.css';
+@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow/latin-ext-600.css';
+@import '@fontsource/barlow-semi-condensed/latin-600.css';
+@import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
+@import '@fontsource/barlow-condensed/latin-500.css';
+@import '@fontsource/barlow-condensed/latin-ext-500.css';
 
 /* ==========================================================================
-   ARGENTO GROUP – design tokens
+   FEPO – design tokens
+   Culorile sunt cele măsurate în logo: bleumarin #050568, albastru #0E4FC1, cyan #0FE2E8, violet #800EE4.
+   Numele vechi ale variabilelor (moștenite din platforma grupului) rămân ca alias, ca foaia de bază să funcționeze.
    ========================================================================== */
 :root {
-  /* Identitatea vizuală măsurată pe site-ul vechi (tema Odoo). Galbenul doar pentru selecție, mișcare mecanică
-     și acțiunile principale. Numele vechi ale variabilelor sunt păstrate ca alias, ca restul foii să funcționeze. */
-  --negru: #0F1011;
-  --galben: #FFC40E;
-  --galben-inchis: #E0A800;
-  --gri: #E9ECEF;
-  --alb: #ffffff;
+  --navy: #050568;
+  --navy-deep: #03032b;
+  --blue: #0e4fc1;
+  --cyan: #0fe2e8;
+  --violet: #800ee4;
+  --paper: #eef2f8;
+  --line: #c3cde0;
+  --steel: #53607c;
 
-  --grafit: var(--negru);
-  --grafit-2: #1a1c1e;
-  --grafit-3: #2c2f32;
-  --zinc: #cfd4d9;
+  --fepo-navy: var(--navy);
+  --fepo-blue: var(--blue);
+  --fepo-cyan: var(--cyan);
+  --fepo-violet: var(--violet);
+  --c-accent: var(--cyan);
+
+  --negru: var(--navy-deep);
+  --galben: var(--cyan);
+  --galben-inchis: var(--blue);
+  --gri: #e1e7f1;
+  --alb: #ffffff;
+  --grafit: #0a0b4a;
+  --grafit-2: #07073a;
+  --grafit-3: #1a1f6b;
+  --zinc: var(--line);
   --zinc-50: var(--gri);
-  --hartie: #f6f7f8;
-  --otel: #555b61;
-  --otel-deschis: #a3a9af;
-  --bleumarin: var(--negru);
-  --teal: var(--galben);
-  --teal-text: var(--negru);
-  --teal-deschis: var(--galben);
+  --hartie: var(--paper);
+  --otel: var(--steel);
+  --otel-deschis: #9aa6bf;
+  --bleumarin: var(--navy);
+  --teal: var(--cyan);
+  --teal-text: var(--navy-deep);
+  --teal-deschis: var(--cyan);
   --pasivare: #b9c8d4;
   --eroare: #b3261e;
   --succes: #1d7a3a;
 
-  --font: 'Montserrat Variable', 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Bebas Neue', 'Montserrat Variable', 'Arial Narrow', sans-serif;
+  --font: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Barlow Semi Condensed', 'Barlow', 'Arial Narrow', sans-serif;
+  --font-label: 'Barlow Condensed', 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
 
   --t-xs: 0.8125rem;
-  --t-sm: 0.9rem;
-  --t-base: 1rem;
-  --t-md: 1.2rem;
-  --t-lg: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem);
-  --t-xl: clamp(2.3rem, 1.5rem + 3vw, 3.8rem);
-  --t-xxl: clamp(3rem, 1.4rem + 6.4vw, 7rem);
+  --t-sm: 0.9375rem;
+  --t-base: 1.0625rem;
+  --t-md: 1.25rem;
+  --t-lg: clamp(1.7rem, 1.3rem + 1.4vw, 2.4rem);
+  --t-xl: clamp(2.2rem, 1.5rem + 2.6vw, 3.6rem);
+  --t-xxl: clamp(3rem, 1.2rem + 7vw, 7.5rem);
 
   --wrap: 1320px;
   --gutter: clamp(1.25rem, 0.6rem + 3vw, 3.5rem);
   --sec-y: clamp(4rem, 2.8rem + 5vw, 8rem);
   --chamfer: 0px;
-  --header-h: 76px;
+  --header-h: 72px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
