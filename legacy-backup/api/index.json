@@ -1,0 +1,22 @@
+{
+ "name": "Fepo",
+ "description": "Steel Engineering parte Argento-Group",
+ "url": "https://fepo.ro",
+ "home": "https://fepo.ro",
+ "gmt_offset": "0",
+ "timezone_string": "",
+ "namespaces": [
+  "oembed/1.0",
+  "wpraddons/v1/ajaxselect2",
+  "wpraddons/v1",
+  "google-site-kit/v1",
+  "elementor/v1",
+  "wp/v2",
+  "wp-site-health/v1",
+  "wp-block-editor/v1",
+  "wp-abilities/v1"
+ ],
+ "site_logo": 0,
+ "site_icon": 2004,
+ "site_icon_url": "https://fepo.ro/wp-content/uploads/2023/09/cropped-logo.png"
+}

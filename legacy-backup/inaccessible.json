@@ -1,0 +1,72 @@
+[
+ {
+  "url": "/wp-json/wp/v2/font-families",
+  "from": "api",
+  "error": "HTTP 401"
+ },
+ {
+  "url": "/wp-json/wp/v2/font-families/(?P<font_family_id>[\\d]+)/font-faces",
+  "from": "api",
+  "error": "HTTP 404"
+ },
+ {
+  "url": "/wp-json/wp/v2/global-styles",
+  "from": "api",
+  "error": "HTTP 404"
+ },
+ {
+  "url": "/wp-json/wp/v2/menu-items",
+  "from": "api",
+  "error": "HTTP 401"
+ },
+ {
+  "url": "/wp-json/wp/v2/template-parts",
+  "from": "api",
+  "error": "HTTP 401"
+ },
+ {
+  "url": "/wp-json/wp/v2/templates",
+  "from": "api",
+  "error": "HTTP 401"
+ },
+ {
+  "url": "https://fepo.ro/2024/05/11/navigation/",
+  "from": "api:navigation",
+  "error": "HTTP 404"
+ },
+ {
+  "url": "https://fepo.ro/sitemap_index.xml",
+  "from": "https://fepo.ro",
+  "error": "HTTP 404"
+ },
+ {
+  "url": "https://fepo.ro/en/",
+  "from": "https://fepo.ro",
+  "error": "HTTP 402"
+ },
+ {
+  "url": "https://fepo.ro/hu/",
+  "from": "https://fepo.ro",
+  "error": "HTTP 402"
+ },
+ {
+  "url": "https://fepo.ro/de/",
+  "from": "https://fepo.ro",
+  "error": "HTTP 402"
+ },
+ {
+  "url": "https://fepo.ro/wp-content/plugins/royal-elementor-addons/assets/css/lib/lightgallery/img/vimeo-play.png",
+  "from": "https://fepo.ro/wp-content/plugins/royal-elementor-addons/assets/css/lib/lightgallery/lightgallery.min.css?ver=1.3.981",
+  "error": "HTTP 404"
+ },
+ {
+  "url": "https://fepo.ro/wp-content/plugins/royal-elementor-addons/assets/css/lib/lightgallery/img/video-play.png",
+  "from": "https://fepo.ro/wp-content/plugins/royal-elementor-addons/assets/css/lib/lightgallery/lightgallery.min.css?ver=1.3.981",
+  "error": "HTTP 404"
+ },
+ {
+  "url": "https://fepo.ro/wp-content/plugins/royal-elementor-addons/assets/css/lib/lightgallery/img/youtube-play.png",
+  "from": "https://fepo.ro/wp-content/plugins/royal-elementor-addons/assets/css/lib/lightgallery/lightgallery.min.css?ver=1.3.981",
+  "error": "HTTP 404"
+ }
+]

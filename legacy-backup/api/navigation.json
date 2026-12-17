@@ -1,0 +1,64 @@
+[
+ {
+  "id": 4,
+  "date": "2024-05-11T13:51:28",
+  "date_gmt": "2024-05-11T13:51:28",
+  "guid": {
+   "rendered": "https://fepo.ro/2024/05/11/navigation/"
+  },
+  "modified": "2024-05-11T13:51:28",
+  "modified_gmt": "2024-05-11T13:51:28",
+  "slug": "navigation",
+  "status": "publish",
+  "type": "wp_navigation",
+  "link": "https://fepo.ro/2024/05/11/navigation/",
+  "title": {
+   "rendered": "Navigation"
+  },
+  "content": {
+   "rendered": "<ul class=\"wp-block-page-list\"><li class=\"wp-block-pages-list__item menu-item-home\"><a class=\"wp-block-pages-list__item__link\" href=\"https://fepo.ro/\">Acasă</a></li><li class=\"wp-block-pages-list__item\"><a class=\"wp-block-pages-list__item__link\" href=\"https://fepo.ro/analize-tehnice/\">Analize și soluții tehnice</a></li><li class=\"wp-block-pages-list__item\"><a class=\"wp-block-pages-list__item__link\" href=\"https://fepo.ro/contact/\">Contact</a></li><li class=\"wp-block-pages-list__item\"><a class=\"wp-block-pages-list__item__link\" href=\"https://fepo.ro/despre-noi/\">Despre Noi</a></li><li class=\"wp-block-pages-list__item\"><a class=\"wp-block-pages-list__item__link\" href=\"https://fepo.ro/job/\">Joburi</a></li><li class=\"wp-block-pages-list__item\"><a class=\"wp-block-pages-list__item__link\" href=\"https://fepo.ro/proiectare/\">Proiectare</a></li><li class=\"wp-block-pages-list__item\"><a class=\"wp-block-pages-list__item__link\" href=\"https://fepo.ro/proiecte/\">Proiecte</a></li><li class=\"wp-block-pages-list__item\"><a class=\"wp-block-pages-list__item__link\" href=\"https://fepo.ro/proiecte-industriale-speciale/\">Proiecte industriale speciale</a></li><li class=\"wp-block-pages-list__item\"><a class=\"wp-block-pages-list__item__link\" href=\"https://fepo.ro/realizare-stante/\">Realizare Producție Ștanțe FEPO</a></li><li class=\"wp-block-pages-list__item\"><a class=\"wp-block-pages-list__item__link\" href=\"https://fepo.ro/sample-page/\">Sample Page</a></li><li class=\"wp-block-pages-list__item\"><a class=\"wp-block-pages-list__item__link\" href=\"https://fepo.ro/servicii/\">Servicii</a></li></ul>",
+   "protected": false
+  },
+  "template": "",
+  "_links": {
+   "self": [
+    {
+     "href": "https://fepo.ro/wp-json/wp/v2/navigation/4",
+     "targetHints": {
+      "allow": [
+       "GET"
+      ]
+     }
+    }
+   ],
+   "collection": [
+    {
+     "href": "https://fepo.ro/wp-json/wp/v2/navigation"
+    }
+   ],
+   "about": [
+    {
+     "href": "https://fepo.ro/wp-json/wp/v2/types/wp_navigation"
+    }
+   ],
+   "version-history": [
+    {
+     "count": 0,
+     "href": "https://fepo.ro/wp-json/wp/v2/navigation/4/revisions"
+    }
+   ],
+   "wp:attachment": [
+    {
+     "href": "https://fepo.ro/wp-json/wp/v2/media?parent=4"
+    }
+   ],
+   "curies": [
+    {
+     "name": "wp",
+     "href": "https://api.w.org/{rel}",
+     "templated": true
+    }
+   ]
+  }
+ }
+]
