@@ -58,7 +58,7 @@ class GoogleController extends Controller
             'gtm_id.regex' => 'ID GTM invalid (format GTM-XXXXXXX).', 'ga4_id.regex' => 'ID de măsurare GA4 invalid (format G-XXXXXXXXXX).',
             'ads_id.regex' => 'ID Google Ads invalid (format AW-123456789).', 'ads_lead_label.regex' => 'Eticheta de conversie conține caractere nepermise.',
             'gsc_verification.regex' => 'Introduceți doar valoarea atributului content din eticheta meta (fără HTML).',
-            'gsc_property.regex' => 'Format: sc-domain:argento-group.com sau https://argento-group.com/',
+            'gsc_property.regex' => 'Format: sc-domain:fepo.ro sau https://fepo.ro/',
             'oauth_client_id.regex' => 'ID-ul de client OAuth se termină cu .apps.googleusercontent.com',
         ]);
         foreach (['mode', 'gtm_id', 'ga4_id', 'ads_id', 'ads_lead_label', 'gsc_verification', 'gsc_property', 'ga4_property_id', 'gbp_url', 'ads_customer_id', 'ads_login_customer_id', 'oauth_client_id'] as $k) {

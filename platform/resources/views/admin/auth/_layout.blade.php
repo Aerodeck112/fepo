@@ -9,7 +9,7 @@
 <main class="auth">
     <div class="auth__box">
         @php $logo = media_item(setting('company.logo_id')); @endphp
-        @if ($logo)<img class="logo" src="{{ $logo->url() }}" alt="{{ setting('company.name', 'ARGENTO GROUP') }}">@endif
+        @if ($logo)<img class="logo" src="{{ $logo->url() }}" alt="{{ setting('company.name', 'FEPO') }}">@endif
         @if (session('status'))<div class="alert" role="status">{{ session('status') }}</div>@endif
         @if ($errors->any())<div class="alert alert--err" role="alert">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>@endif
         @yield('content')

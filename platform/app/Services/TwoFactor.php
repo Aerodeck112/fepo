@@ -23,7 +23,7 @@ class TwoFactor
 
     public function qrSvg(User $user, string $secret): string
     {
-        $issuer = setting('company.name', 'ARGENTO GROUP').' admin';
+        $issuer = setting('company.name', 'FEPO').' admin';
         $url = $this->g->getQRCodeUrl($issuer, $user->email, $secret);
         $writer = new Writer(new ImageRenderer(new RendererStyle(220, 1), new SvgImageBackEnd));
 

@@ -191,7 +191,7 @@ return [
         ['key' => 'matrite', 'slug' => 'matrite', 'title' => 'Matrițe', 'nav' => 'Matrițe',
             'lead' => 'Scule pentru operațiile de deformare la rece a tablei și pentru asamblare, proiectate și fabricate la FEPO.',
             'meta_title' => 'Proiectare și fabricare matrițe pentru deformare la rece | FEPO',
-            'meta_description' => 'FEPO proiectează și fabrică matrițe pentru deformarea la rece a tablei și pentru asamblare, cu aceeași echipă și același proces ca la ștanțe: proiectare, execuție, testare.',
+            'meta_description' => 'FEPO proiectează și fabrică matrițe pentru deformarea la rece a tablei și pentru asamblare, cu aceeași echipă ca la ștanțe: proiectare, execuție, testare.',
             'image' => 'matrita-asamblat-balama-100',
             'sections' => [
                 ['intro', ['heading' => 'Ștanță sau matriță?', 'image' => 'matrita-asamblat-balama-100', 'body' => "În prelucrarea tablei, **ștanța** taie materialul: decupează, perforează, debitează. **Matrița** îl deformează fără să îl taie: îndoaie, ambutisează, fasonează sau asamblează componente.\n\nMulte scule combină cele două tipuri de operații. De aceea FEPO le proiectează și le construiește cu aceeași echipă și în același atelier.\n\nMatrițele despre care vorbim aici sunt pentru deformarea la rece a tablei. Nu sunt matrițe de injecție sau de turnare."]],

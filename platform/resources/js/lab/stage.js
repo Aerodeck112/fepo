@@ -84,7 +84,7 @@ export function createStage(container, { mobile = false, shadows = true, maxDpr 
 
     container.appendChild(canvas);
 
-    let width = 0, height = 0, active = true, dirty = true, raf = 0, last = 0, disposed = false;
+    let shift = 0, width = 0, height = 0, active = true, dirty = true, raf = 0, last = 0, disposed = false;
     const frameCbs = new Set();
     const resizeCbs = new Set();
 
@@ -94,6 +94,7 @@ export function createStage(container, { mobile = false, shadows = true, maxDpr 
         // cadrul de referință 4:3 rămâne mereu complet vizibil (ca object-fit: contain)
         const t = Math.tan(THREE.MathUtils.degToRad(REF_FOV / 2));
         camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(aspect >= REF_ASPECT ? t : t * REF_ASPECT / aspect));
+        if (shift) camera.setViewOffset(width, height, -shift * width, 0, width, height); else camera.clearViewOffset();
         camera.updateProjectionMatrix();
     }
     function resize() {
@@ -132,6 +133,9 @@ export function createStage(container, { mobile = false, shadows = true, maxDpr 
         onFrame(cb) { frameCbs.add(cb); schedule(); return () => frameCbs.delete(cb); },
         onResize(cb) { resizeCbs.add(cb); return () => resizeCbs.delete(cb); },
         setActive(v) { v = !!v; if (v === active) return; active = v; if (v) { last = 0; invalidate(); } else if (raf) { cancelAnimationFrame(raf); raf = 0; } },
+        /** Deplasează imaginea pe orizontală (fracțiune din lățime) — lasă loc unui panou suprapus. */
+        setShift(f) { if (f !== shift) { shift = f; fit(); invalidate(); } },
+        get shift() { return shift; },
         renderNow() { dirty = false; renderer.render(scene, camera); },
         /** Randare unică la o rezoluție dată (pentru poster); întoarce un data URL PNG cu transparență. */
         still(w, h) {

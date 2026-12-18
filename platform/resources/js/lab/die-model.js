@@ -161,12 +161,12 @@ function streakTexture() {
 function hatchTexture() {
     const n = 64, data = new Uint8Array(n * n * 4);
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-        const on = ((x + y) % 16) < 2;
+        const on = ((x + y) % 16) < 3;
         const i = (y * n + x) * 4;
-        data[i] = data[i + 1] = data[i + 2] = on ? 120 : 255; data[i + 3] = 255;
+        data[i] = data[i + 1] = data[i + 2] = on ? 70 : 255; data[i + 3] = 255;
     }
     const t = new THREE.DataTexture(data, n, n, THREE.RGBAFormat);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(70, 70);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(36, 36);
     t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
     t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
     return t;
@@ -420,7 +420,7 @@ export function createDieModel({ shadows = true, edges = true } = {}) {
             }
             const def = MATS[mat.userData.type];
             const pm = new THREE.MeshStandardMaterial({
-                color: new THREE.Color(def.color).lerp(new THREE.Color(0xffffff), 0.12), metalness: 0.25, roughness: 0.62, map: hatch,
+                color: new THREE.Color(def.color).multiplyScalar(0.5).lerp(new THREE.Color(0x24408a), 0.3), metalness: 0, roughness: 0.9, envMapIntensity: 0.35, map: hatch,
                 stencilWrite: true, stencilRef: 0, stencilFunc: THREE.NotEqualStencilFunc,
                 stencilFail: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp, stencilZPass: THREE.ReplaceStencilOp,
             });

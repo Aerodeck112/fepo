@@ -61,7 +61,7 @@ class BackupController extends Controller
     public function upload(Request $request)
     {
         $request->validate(['archive' => 'required|file|mimes:zip|max:'.(1024 * 1024)]);
-        $name = 'argento-incarcat-'.now()->format('Ymd-His').'-'.Str::lower(Str::random(6)).'.zip';
+        $name = 'fepo-incarcat-'.now()->format('Ymd-His').'-'.Str::lower(Str::random(6)).'.zip';
         $request->file('archive')->move(BackupService::dir(), $name);
         $b = Backup::create(['filename' => $name, 'type' => 'incarcat', 'status' => 'ok', 'size' => filesize(BackupService::dir().'/'.$name), 'sha256' => hash_file('sha256', BackupService::dir().'/'.$name), 'created_by' => $request->user()->id]);
         try {

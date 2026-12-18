@@ -86,7 +86,7 @@ class Writer
             $text .= $b->text ?? '';
         }
         $j = json_decode(trim(preg_replace('/^```(json)?|```$/m', '', $text)), true);
-        if (! is_array($j) || empty($j['subject']) || empty($j['body']) || ! str_contains($j['body'], 'ARGENTO GROUP')) {
+        if (! is_array($j) || empty($j['subject']) || empty($j['body']) || ! str_contains($j['body'], 'FEPO')) {
             return null;
         }
 

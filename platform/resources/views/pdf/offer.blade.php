@@ -64,7 +64,7 @@
     <td>
         <h2>{{ __('Ofertant') }}</h2>
         <table class="kv">
-            <tr><td>{{ __('Firma') }}</td><td>{{ $issuer?->legal_name ?: ($issuer?->name ?: 'ARGENTO GROUP') }}</td></tr>
+            <tr><td>{{ __('Firma') }}</td><td>{{ $issuer?->legal_name ?: ($issuer?->name ?: 'FEPO') }}</td></tr>
             @if ($issuer?->cui)<tr><td>{{ __('Cod de TVA') }}</td><td>{{ $issuer->cui }}</td></tr>@endif
             <tr><td>{{ __('Contact') }}</td><td>{{ company_email() }}</td></tr>
         </table>

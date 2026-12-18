@@ -66,7 +66,7 @@ if (! function_exists('legal_md')) {
     /** Markdown for legal pages, with company placeholders filled from settings (escaped). */
     function legal_md(?string $text): HtmlString
     {
-        $company = trim((string) (setting('company.legal_name') ?: setting('company.name', 'ARGENTO GROUP')));
+        $company = trim((string) (setting('company.legal_name') ?: setting('company.name', 'FEPO')));
         $extra = array_filter([setting('company.cui') ? 'CUI '.setting('company.cui') : null, setting('company.reg_com') ? 'Nr. Reg. Com. '.setting('company.reg_com') : null]);
         if ($extra) {
             $company .= ' ('.implode(', ', $extra).')';

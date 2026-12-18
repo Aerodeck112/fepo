@@ -31,7 +31,7 @@
     <div class="grid-2">
         <div class="field"><label for="oauth_client_id">Client OAuth – ID</label><input class="input" id="oauth_client_id" name="oauth_client_id" value="{{ old('oauth_client_id', setting('google.oauth_client_id')) }}"></div>
         <div class="field"><label for="oauth_client_secret">Client OAuth – secret</label><input class="input" type="password" id="oauth_client_secret" name="oauth_client_secret" autocomplete="off" placeholder="{{ \App\Models\Setting::has('google.oauth_client_secret') ? 'Setat – lăsați gol' : '' }}"></div>
-        <div class="field"><label for="gsc_property">Proprietate Search Console</label><input class="input" id="gsc_property" name="gsc_property" placeholder="sc-domain:argento-group.com" value="{{ old('gsc_property', setting('google.gsc_property')) }}"></div>
+        <div class="field"><label for="gsc_property">Proprietate Search Console</label><input class="input" id="gsc_property" name="gsc_property" placeholder="sc-domain:fepo.ro" value="{{ old('gsc_property', setting('google.gsc_property')) }}"></div>
         <div class="field"><label for="ga4_property_id">GA4 – ID numeric proprietate</label><input class="input" id="ga4_property_id" name="ga4_property_id" value="{{ old('ga4_property_id', setting('google.ga4_property_id')) }}"></div>
         <div class="field"><label for="ads_customer_id">Google Ads – ID client</label><input class="input" id="ads_customer_id" name="ads_customer_id" placeholder="123-456-7890" value="{{ old('ads_customer_id', setting('google.ads_customer_id')) }}"></div>
         <div class="field"><label for="ads_login_customer_id">Google Ads – ID cont manager (opțional)</label><input class="input" id="ads_login_customer_id" name="ads_login_customer_id" value="{{ old('ads_login_customer_id', setting('google.ads_login_customer_id')) }}"></div>
@@ -111,7 +111,7 @@
 
 <div class="panel"><h2>4. Pași în conturile Google</h2>
 <ol class="small">
-    <li><strong>Search Console – verificare:</strong> recomandat „Domeniu” (sc-domain:argento-group.com) cu înregistrare DNS TXT: în cPanel → Zone Editor → Add Record → TXT, nume „argento-group.com.”, valoare „google-site-verification=…” primită de la Google; propagarea poate dura până la 48 h. Alternativ, proprietate „Prefix URL” cu codul meta de mai sus.</li>
+    <li><strong>Search Console – verificare:</strong> recomandat „Domeniu” (sc-domain:fepo.ro) cu înregistrare DNS TXT: în cPanel → Zone Editor → Add Record → TXT, nume „argento-group.com.”, valoare „google-site-verification=…” primită de la Google; propagarea poate dura până la 48 h. Alternativ, proprietate „Prefix URL” cu codul meta de mai sus.</li>
     <li><strong>Client OAuth:</strong> console.cloud.google.com → APIs &amp; Services → activați Search Console API, Google Analytics Data API, My Business Account Management + Business Information API, Google Ads API → Credentials → OAuth client ID (Web) → adăugați URI-ul de redirecționare de mai sus. Pe ecranul de consimțământ adăugați contul care se conectează.</li>
     <li><strong>GA4:</strong> marcați „generate_lead” ca eveniment cheie (Admin → Evenimente).</li>
     <li><strong>Google Ads:</strong> conversia „cerere ofertă” se creează în Ads (Obiective → Conversii); developer token-ul se solicită din Centrul API și necesită aprobare Google.</li>

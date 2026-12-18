@@ -11,8 +11,6 @@ class UpdateHealthTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected bool $seed = true;
-
     private function check(): array
     {
         $installer = app(Installer::class);

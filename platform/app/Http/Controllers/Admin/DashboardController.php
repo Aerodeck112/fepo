@@ -52,8 +52,10 @@ class DashboardController extends Controller
         if (! Project::where('is_published', true)->exists()) {
             $todo[] = ['Proiecte de referință (cu acordul clienților)', route('admin.res.index', 'projects'), 'content'];
         }
-        $todo[] = ['Descrierea Argento Group (pagina Despre, secțiunea Argento Group)', route('admin.pages.edit', Page::where('slug', 'despre')->first() ?? 1), 'content'];
-        if (! \App\Models\RateCard::current()) {
+        if (blank(setting('company.legal_name')) || blank(setting('company.cui'))) {
+            $todo[] = ['Datele juridice ale companiei (denumire, CUI, nr. registrul comerțului) – se completează manual', route('admin.settings.edit', 'company'), 'content'];
+        }
+        if (config('fepo.modules.offers') && ! \App\Models\RateCard::current()) {
             $todo[] = ['Tarifele pentru ofertare (nu există o versiune aprobată; versiunea 1 conține doar exemple)', route('admin.rates.index'), 'rates.manage'];
         }
         if (! Outbox::configured()) {

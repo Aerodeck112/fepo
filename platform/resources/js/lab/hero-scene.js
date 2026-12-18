@@ -6,7 +6,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createStage, orbitPose, HOME_VIEW } from './stage.js';
 import { createDieModel } from './die-model.js';
-import { HERO_PHASES } from './hero.js';
+const HERO_PHASES = ['cad', 'metal', 'explode', 'assemble', 'strip', 'stroke', 'part'];
 
 gsap.registerPlugin(ScrollTrigger);
 

@@ -16,8 +16,8 @@ Route::get('/documente/{document}/{slug?}', [SeoController::class, 'document'])-
 Route::post('/solicita-oferta', [QuoteController::class, 'store'])->middleware('throttle:20,10')->name('quote.store');
 Route::post('/mesaj', [QuoteController::class, 'message'])->middleware('throttle:20,10')->name('message.store');
 // Dezabonare din mesajele de prospectare: link semnat; GET arată confirmarea, POST execută (și „one-click”).
-Route::get('/dezabonare/{message}', [\App\Http\Controllers\OptOutController::class, 'show'])->middleware(['signed', 'throttle:30,1'])->whereNumber('message')->name('outreach.optout');
-Route::post('/dezabonare/{message}', [\App\Http\Controllers\OptOutController::class, 'store'])->middleware(['signed', 'throttle:30,1'])->whereNumber('message')->name('outreach.optout.store');
+Route::get('/dezabonare/{message}', [\App\Http\Controllers\OptOutController::class, 'show'])->middleware(['module:prospecting', 'signed', 'throttle:30,1'])->whereNumber('message')->name('outreach.optout');
+Route::post('/dezabonare/{message}', [\App\Http\Controllers\OptOutController::class, 'store'])->middleware(['module:prospecting', 'signed', 'throttle:30,1'])->whereNumber('message')->name('outreach.optout.store');
 
 // Previzualizare internă a scenei 3D din hero — doar în modul de depanare.
 if (config('app.debug')) {

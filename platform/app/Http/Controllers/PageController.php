@@ -45,7 +45,7 @@ class PageController extends Controller
         return response()->view('pages.card', [
             'person' => $person,
             'photo' => ctype_digit((string) ($person['photo'] ?? '')) ? media_item((int) $person['photo']) : (! empty($person['photo']) ? media_named($person['photo']) : null),
-            'metaTitle' => $person['name'].' – '.__($person['role'] ?? '').' | '.setting('seo.site_name', 'ARGENTO GROUP'),
+            'metaTitle' => $person['name'].' – '.__($person['role'] ?? '').' | '.setting('seo.site_name', 'FEPO'),
             'metaDescription' => __('Carte de vizită digitală: :name, :role, ARGENTO GROUP.', ['name' => $person['name'], 'role' => __($person['role'] ?? '')]),
             'canonical' => url(\App\Support\Locales::prefix(app()->getLocale()).'/'.$slug),
             'noindex' => true,
@@ -81,7 +81,7 @@ class PageController extends Controller
             'data' => $data,
             'crumbs' => $crumbs,
             'structured' => $structured,
-            'metaTitle' => ($data['meta_title'] ?? null) ?: $data['title'].' | '.setting('seo.site_name', 'ARGENTO GROUP'),
+            'metaTitle' => ($data['meta_title'] ?? null) ?: $data['title'].' | '.setting('seo.site_name', 'FEPO'),
             'metaDescription' => ($data['meta_description'] ?? null) ?: setting('seo.default_description'),
             'ogImageId' => $data['og_image_id'] ?? null,
             'canonical' => $page->url(),
@@ -99,7 +99,7 @@ class PageController extends Controller
         return view('pages.service', [
             'service' => $service,
             'others' => $others,
-            'metaTitle' => $service->title.' | '.setting('seo.site_name', 'ARGENTO GROUP'),
+            'metaTitle' => $service->title.' | '.setting('seo.site_name', 'FEPO'),
             'metaDescription' => $service->summary,
             'ogImageId' => $service->image_id,
             'canonical' => service_url($service),
@@ -117,8 +117,10 @@ class PageController extends Controller
 
         return view('pages.project', [
             'project' => $project,
-            'metaTitle' => $project->title.' | '.setting('seo.site_name', 'ARGENTO GROUP'),
-            'metaDescription' => $project->summary,
+            'metaTitle' => $project->title.' | '.setting('seo.site_name', 'FEPO'),
+            // Rezumatele proiectelor sunt scurte (din site-ul vechi avem doar titlul și fotografiile); descrierea adaugă doar contextul, fără date noi.
+            'metaDescription' => mb_strlen((string) $project->summary) >= 70 ? $project->summary
+                : __(':summary Proiect din portofoliul FEPO, cu fotografii ale sculei.', ['summary' => rtrim((string) ($project->summary ?: $project->title), '. ').'.']),
             'ogImageId' => $project->cover_id,
             'canonical' => project_url($project),
             'alternates' => $this->alternatesFor(Project::class, $project),

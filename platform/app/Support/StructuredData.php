@@ -14,7 +14,7 @@ class StructuredData
             '@context' => 'https://schema.org',
             '@type' => 'LocalBusiness',
             '@id' => url('/').'#organizatie',
-            'name' => setting('company.name', 'ARGENTO GROUP'),
+            'name' => setting('company.name', 'FEPO'),
             'url' => url('/'),
             'inLanguage' => app()->getLocale(),
             'description' => lsetting('company.tagline'),

@@ -84,7 +84,7 @@
         <button class="btn" type="submit">Salvează</button>
     </form>
     @endif
-    @if ($q->kind !== 'contact' && auth()->user()->can_('offers.view'))
+    @if (config('fepo.modules.offers') && $q->kind !== 'contact' && auth()->user()->can_('offers.view'))
     <div class="panel"><h2>Oferte</h2>
         @forelse ($q->offers as $o)<p class="small" style="margin:.3rem 0"><a href="{{ route('admin.offers.edit', [$q, $o]) }}"><strong>{{ $o->number() }}</strong></a> – {{ $o->statusLabel() }}</p>@empty<p class="muted small">Nicio ofertă încă.</p>@endforelse
         @if (auth()->user()->can_('offers.edit') && ! $q->offers->contains('status', 'ciorna'))<form method="post" action="{{ route('admin.offers.store', $q) }}" style="margin-top:.5rem">@csrf<button class="btn btn--sm" type="submit">{{ $q->offers->isEmpty() ? 'Pregătește oferta' : 'Revizie nouă' }}</button></form>@endif

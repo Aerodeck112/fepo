@@ -120,7 +120,7 @@ class SettingsController extends Controller
         if (! Outbox::configured()) {
             return back()->with('error', 'Completați și salvați serverul SMTP și adresa expeditorului.');
         }
-        $m = MailOutbox::create(['template' => 'test', 'to_email' => $to, 'subject' => 'Test SMTP – '.setting('company.name', 'ARGENTO GROUP'), 'status' => 'pending', 'next_attempt_at' => now()]);
+        $m = MailOutbox::create(['template' => 'test', 'to_email' => $to, 'subject' => 'Test SMTP – '.setting('company.name', 'FEPO'), 'status' => 'pending', 'next_attempt_at' => now()]);
         $ok = app(Outbox::class)->deliver($m);
         $m->refresh();
         AuditLog::record('smtp.test', null, ['rezultat' => $ok ? 'trimis' : 'esuat']);

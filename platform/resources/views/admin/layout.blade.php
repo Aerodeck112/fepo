@@ -70,6 +70,11 @@
             ['admin.updates.index', 'Actualizări', 'updates', null],
         ],
     ];
+    // Modulele oprite din config/fepo.php → modules nu apar în meniu.
+    if (! config('fepo.modules.prospecting')) { unset($nav['Prospectare']); }
+    if (! config('fepo.modules.offers')) {
+        foreach ($nav as $g => $items) { $nav[$g] = array_values(array_filter($items, fn ($i) => ! in_array($i[0], ['admin.offers.index', 'admin.rates.index'], true))); }
+    }
     $cur = request()->url();
     $logo = media_item(setting('company.logo_dark_id'));
 @endphp
@@ -78,7 +83,7 @@
 <head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>@yield('title', 'Administrare') | {{ setting('company.name', 'ARGENTO GROUP') }}</title>
+    <title>@yield('title', 'Administrare') | {{ setting('company.name', 'FEPO') }}</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     @vite(array_merge(['resources/css/admin.css', 'resources/js/admin.js'], request()->routeIs('admin.crm.*') ? ['resources/css/crm.css', 'resources/js/crm.js'] : []))
     <meta name="csrf-token" content="{{ csrf_token() }}">

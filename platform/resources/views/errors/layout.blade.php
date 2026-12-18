@@ -5,7 +5,7 @@
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>@yield('title') | ARGENTO GROUP</title>
-    @vite(['resources/css/app.css'])
+    @vite(['resources/css/site.css'])
 </head>
 <body>
 <main class="page-head on-dark error-page" style="padding-top:6rem">

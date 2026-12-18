@@ -33,7 +33,7 @@ class OfferPdf
         $pdf->loadHtml($html, 'UTF-8');
         $pdf->setPaper('A4');
         $pdf->addInfo('Title', $offer->number());
-        $pdf->addInfo('Creator', 'ARGENTO GROUP');
+        $pdf->addInfo('Creator', 'FEPO');
         $pdf->render();
 
         return $pdf->output();

@@ -149,7 +149,6 @@
 .rfq-field.has-error .rfq-input, .rfq-input[aria-invalid='true'] { border-color: var(--rfq-err); box-shadow: inset 0 0 0 1px var(--rfq-err); }
 .rfq-err { display: flex; flex-direction: column; gap: 0.2rem; margin-top: 0.4rem !important; font-size: 0.9375rem; font-weight: 600; color: var(--rfq-err); }
 .rfq-err[hidden] { display: none; }
-.rfq-err::before { content: '!'; display: none; }
 
 /* ───── consultanță ───── */
 .rfq-consult { position: relative; display: block; cursor: pointer; }
@@ -210,7 +209,7 @@
 @media (min-width: 640px) { .rfq-summary__row { grid-template-columns: 240px minmax(0, 1fr); } }
 .rfq-summary__row dt { color: var(--rfq-muted); font-size: 0.9375rem; }
 .rfq-summary__row dd { white-space: pre-line; overflow-wrap: anywhere; font-weight: 500; }
-.rfq-note { margin-top: 1.25rem !important; padding: 0.75rem 1rem; border-left: 4px solid var(--rfq-rule); color: var(--rfq-muted); font-size: 0.9375rem; }
+.rfq__sheet .rfq-note { margin-top: 1.25rem; padding: 0.75rem 1rem; border-left: 4px solid var(--rfq-rule); color: var(--rfq-muted); font-size: 0.9375rem; }
 
 /* ───── butoane ───── */
 .rfq-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 52px; padding: 0.7rem 1.75rem; font-family: var(--rfq-display); font-size: 1.1875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none !important; line-height: 1.1; border: 2px solid transparent; border-radius: 0; cursor: pointer; transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
@@ -255,7 +254,7 @@
 /* ───── confirmare ───── */
 .rfq-done { display: grid; gap: 0.9rem; }
 .rfq-done__label { color: var(--rfq-muted); margin-top: 0.5rem !important; }
-.rfq-done__ref { justify-self: start; max-width: 100%; padding: 0.5rem 1.1rem; font-family: var(--rfq-display); font-size: clamp(2rem, 1.4rem + 3.5vw, 3.25rem); font-weight: 600; letter-spacing: 0.06em; line-height: 1.1; color: var(--rfq-ink); background: var(--rfq-field); border: 2px solid var(--rfq-ink); overflow-wrap: anywhere; user-select: all; }
+.rfq__sheet .rfq-done__ref { justify-self: start; max-width: 100%; padding: 0.5rem 1.1rem; font-family: var(--rfq-display); font-size: clamp(2rem, 1.4rem + 3.5vw, 3.25rem); font-weight: 600; letter-spacing: 0.06em; line-height: 1.1; color: var(--rfq-ink); background: var(--rfq-field); border: 2px solid var(--rfq-ink); overflow-wrap: anywhere; user-select: all; }
 .rfq-done__h { font-size: 1.375rem !important; letter-spacing: 0.1em !important; text-transform: uppercase !important; margin-top: 1rem !important; padding-top: 1rem !important; border-top: 1px solid var(--rfq-rule); }
 
 @media (prefers-reduced-motion: reduce) { .rfq * { transition: none !important; } }

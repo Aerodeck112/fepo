@@ -72,6 +72,12 @@ return [
 
     // Prospectare (brief §7). Dicționarele sunt indicii pentru operator, nu concluzii:
     // o potrivire găsită aici rămâne „ipoteză” până la o cerere explicită, datată.
+    // Module moștenite din platforma de grup, oprite la FEPO: nu apar în administrare, iar adresele lor răspund 404.
+    'modules' => [
+        'prospecting' => (bool) env('FEPO_MODULE_PROSPECTING', false),
+        'offers' => (bool) env('FEPO_MODULE_OFFERS', false),
+    ],
+
     'prospecting' => [
         // Trimiterea reală e oprită implicit; pe staging rămâne oprită orice s-ar seta (doar simulare).
         'real_sending' => env('OUTREACH_REAL_SENDING', false),

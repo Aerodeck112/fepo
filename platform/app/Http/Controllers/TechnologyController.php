@@ -28,7 +28,7 @@ class TechnologyController extends Controller
             'answers' => $tech->trData('answers') ?? [],
             'companies' => $tech->companies()->where('is_published', true)->orderBy('sort')->get(),
             'machines' => $tech->machines()->where('is_published', true)->orderBy('sort')->get()->filter(fn ($m) => $m->isPublic()),
-            'metaTitle' => $tech->tr('meta_title') ?: $title.' | '.setting('seo.site_name', 'ARGENTO GROUP'),
+            'metaTitle' => $tech->tr('meta_title') ?: $title.' | '.setting('seo.site_name', 'FEPO'),
             'metaDescription' => $tech->tr('meta_description'),
             'canonical' => url($tech->url($loc)),
             'alternates' => $alternates,

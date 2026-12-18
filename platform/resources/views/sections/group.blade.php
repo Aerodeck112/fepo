@@ -7,7 +7,7 @@
         @php $companies = array_values(array_filter($d['companies'] ?? [], fn ($c) => ! empty($c['name']))); @endphp
         @if ($companies)
             <ul class="group__list">
-                <li><span class="group__self">{{ setting('company.name', 'ARGENTO GROUP') }} <small>{{ __('Zincare electrolitică, Târgu Mureș') }}</small></span></li>
+                <li><span class="group__self">{{ setting('company.name', 'FEPO') }} <small>{{ __('Zincare electrolitică, Târgu Mureș') }}</small></span></li>
                 @foreach ($companies as $c)
                     <li>
                         @if (! empty($c['url']))

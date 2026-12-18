@@ -21,7 +21,6 @@ use App\Services\Crm\Normalize;
 use App\Services\QuoteService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 /** CRM: testele își creează singure datele și nu depind de conținutul însămânțat al site-ului. */
@@ -44,7 +43,7 @@ class CrmTest extends TestCase
             @unlink($a->absolutePath());
         }
         foreach (QuoteRequest::all() as $q) {
-            File::deleteDirectory(storage_path('app/private/quotes/'.$q->created_at->format('Y').'/'.$q->id));
+            @rmdir(storage_path('app/private/quotes/'.$q->created_at->format('Y').'/'.$q->id)); // doar dacă e gol: nu atinge fișierele altor medii
         }
         parent::tearDown();
     }
@@ -282,9 +281,12 @@ class CrmTest extends TestCase
     {
         $o = $this->opportunity();
         $none = User::forceCreate(['name' => 'Fără CRM', 'email' => 'fara@fepo.test', 'password' => bcrypt('x'), 'role' => 'necunoscut', 'is_active' => true, 'two_factor_secret' => 'JBSWY3DPEHPK3PXP', 'two_factor_confirmed_at' => now()]);
-        foreach (['/admin/crm', '/admin/crm/pipeline', '/admin/crm/lead-uri', '/admin/crm/companii', '/admin/crm/rapoarte', '/admin/crm/duplicate', '/admin/crm/oportunitati/'.$o->id] as $url) {
-            $this->get($url)->assertRedirect(route('admin.login'));
-            $this->as($none)->get($url)->assertForbidden();
+        $urls = ['/admin/crm', '/admin/crm/pipeline', '/admin/crm/lead-uri', '/admin/crm/companii', '/admin/crm/rapoarte', '/admin/crm/duplicate', '/admin/crm/oportunitati/'.$o->id];
+        foreach ($urls as $url) {
+            $this->get($url)->assertRedirect(route('admin.login')); // neautentificat
+        }
+        foreach ($urls as $url) {
+            $this->as($none)->get($url)->assertForbidden(); // autentificat, dar fără nicio permisiune crm.*
         }
         $this->as($none)->post(route('admin.crm.opportunities.stage', $o), ['stage' => 'aprobat'])->assertForbidden();
 
@@ -529,9 +531,9 @@ class CrmTest extends TestCase
         foreach ([
             '/admin/crm' => 'Oportunități pe etape', '/admin/crm/pipeline' => 'Matriță stand', '/admin/crm/oportunitati' => 'Matriță stand', '/admin/crm/oportunitati?stage=open&assignee=me' => 'Oportunități',
             '/admin/crm/oportunitati/noua' => 'Valori (completate doar de personal)', '/admin/crm/oportunitati/'.$o->id => 'Istoric, note și comunicare',
-            '/admin/crm/lead-uri' => 'Demo Metal 2026' === '' ? '' : 'Radu Marin', '/admin/crm/lead-uri/nou' => 'Persoană de contact', '/admin/crm/lead-uri/'.$lead->id => 'Demo Metal 2026',
+            '/admin/crm/lead-uri' => 'Radu Marin', '/admin/crm/lead-uri/nou' => 'Persoană de contact', '/admin/crm/lead-uri/'.$lead->id => 'Demo Metal 2026',
             '/admin/crm/companii' => 'Werk GmbH', '/admin/crm/companii/noua' => 'Companie nouă', '/admin/crm/companii/'.$existing->id => 'Radu Marin', '/admin/crm/companii/'.$werk->id.'/editare' => 'Werk GmbH',
-            '/admin/crm/contacte' => 'Karl', '/admin/crm/contacte/nou' => 'Contact nou', '/admin/crm/contacte/'.$karl->id => 'karl@werk.example', '/admin/crm/contacte/'.$karl->id.'/editare' => 'Karl',
+            '/admin/crm/contacte' => 'Karl', '/admin/crm/contacte/nou' => 'Contact nou', '/admin/crm/contacte/'.$karl->id => 'Karl@Werk.example', '/admin/crm/contacte/'.$karl->id.'/editare' => 'Karl',
             '/admin/crm/proiecte' => 'Matriță stand', '/admin/crm/proiecte/'.$project->id => 'Gestionare', '/admin/crm/sarcini?scope=all&state=all' => 'Verifică desenul',
             '/admin/crm/calendar?scope=all' => 'Verifică desenul', '/admin/crm/calendar?luna=2027-02' => 'februarie 2027', '/admin/crm/notificari' => 'Notificări',
         ] as $url => $text) {

@@ -17,8 +17,6 @@ class PlatformTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected bool $seed = true;
-
     private function token(): string
     {
         return Crypt::encryptString((string) (time() - 10));
@@ -27,25 +25,19 @@ class PlatformTest extends TestCase
     private function quote(array $over = [], array $files = []): \Illuminate\Testing\TestResponse
     {
         return $this->post('/solicita-oferta', array_merge([
-            '_t' => $this->token(), 'name' => 'Ion Test', 'email' => 'ion@example.com',
-            'entry' => 'desen', 'description' => 'Console ștanțate, 5000 buc.', 'privacy' => '1',
+            '_t' => $this->token(), 'name' => 'Ion Test', 'email' => 'ion@example.com', 'company' => 'Test SRL',
+            'project_type' => 'proiectare_stanta', 'part_name' => 'Consolă', 'material' => 'DC01',
+            'description' => 'Console ștanțate, 5000 buc.', 'privacy' => '1',
         ], $over) + ($files ? ['files' => $files] : []));
     }
 
-    public function test_public_pages_render_and_legacy_urls_redirect(): void
+    public function test_public_pages_render_and_unknown_urls_are_404(): void
     {
-        foreach (['/', '/tehnologii/stantare-progresiva', '/solicita-oferta', '/contact', '/politica-de-confidentialitate', '/politica-cookies', '/sitemap.xml'] as $u) {
+        foreach (['/', '/proiectare', '/solicita-oferta', '/contact', '/politica-de-confidentialitate', '/politica-cookies', '/sitemap.xml', '/robots.txt'] as $u) {
             $this->get($u)->assertOk();
         }
-        // adrese din site-ul vechi (Odoo, website 8) cu echivalent nou
-        $this->get('/stantare-argento-group')->assertRedirect('/tehnologii/stantare-progresiva')->assertStatus(301);
-        $this->get('/contactus')->assertRedirect('/contact');
-        $this->get('/en/contactus')->assertRedirect('/en/contact');
         $this->get('/nu-exista-pagina')->assertNotFound();
-        $this->get('/tehnologii/zincare-electrolitica')->assertOk();
-        \App\Models\Technology::byProcess('zincare_electrolitica')->update(['is_published' => false]);
-        $this->get('/tehnologii/zincare-electrolitica')->assertNotFound(); // tehnologie nepublicată
-        $this->assertStringContainsString('/de/technologien/folgeverbundstanzen', $this->get('/sitemap.xml')->getContent());
+        $this->get('/wp-login.php')->assertStatus(301);
     }
 
     public function test_security_headers_present(): void
@@ -60,7 +52,7 @@ class PlatformTest extends TestCase
     {
         $this->quote()->assertRedirect(route('quote.sent'));
         $q = QuoteRequest::firstOrFail();
-        $this->assertMatchesRegularExpression('/^ARG-\d{4}-\d{5}$/', $q->reference);
+        $this->assertMatchesRegularExpression('/^RFQ-\d{4}-\d{5}$/', $q->reference);
         $this->assertSame(2, MailOutbox::where('related_id', $q->id)->count()); // team + client
         $this->assertSame(0, MailOutbox::where('status', 'sent')->count());
         $this->get(route('quote.sent'))->assertSee($q->reference);
@@ -70,7 +62,7 @@ class PlatformTest extends TestCase
     {
         Setting::put('smtp.host', '127.0.0.1');
         Setting::put('smtp.port', 1); // nothing listens here
-        Setting::put('smtp.from_email', 'site@argento.test');
+        Setting::put('smtp.from_email', 'site@fepo.test');
         Setting::put('smtp.encryption', 'none');
         Setting::put('smtp.timeout', 2);
         $this->quote()->assertRedirect(route('quote.sent'));
@@ -87,7 +79,7 @@ class PlatformTest extends TestCase
     {
         $pdf = UploadedFile::fake()->createWithContent('desen.pdf', "%PDF-1.4\n%%EOF");
         $bad = UploadedFile::fake()->createWithContent('script.pdf', '<?php system($_GET[1]);');
-        $this->quote(['description' => ''], [$pdf, $bad])->assertSessionHasErrors(['description', 'files.1'], null, 'oferta')->assertSessionHasInput('name', 'Ion Test');
+        $this->quote(['company' => ''], [$pdf, $bad])->assertSessionHasErrors(['company', 'files.1'], null, 'oferta')->assertSessionHasInput('name', 'Ion Test');
         $this->assertCount(1, session('quote_stash'));
         $this->assertSame(0, QuoteRequest::count());
         $this->quote()->assertRedirect(route('quote.sent'));

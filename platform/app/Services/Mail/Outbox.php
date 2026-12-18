@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Mail;
 /**
  * Database-backed email outbox. Rows are written in the same transaction as the record
  * they belong to, then delivered right after the HTTP response, by cron
- * (php artisan argento:mail) or, without cron, opportunistically on admin visits.
+ * (php artisan fepo:mail) or, without cron, opportunistically on admin visits.
  * Failures are retried with exponential backoff; nothing is lost when SMTP is down.
  */
 class Outbox
@@ -37,7 +37,7 @@ class Outbox
             'local_domain' => parse_url((string) config('app.url'), PHP_URL_HOST),
             'require_tls' => $enc === 'tls',
         ]);
-        Config::set('mail.from', ['address' => setting('smtp.from_email'), 'name' => setting('smtp.from_name', setting('company.name', 'ARGENTO GROUP'))]);
+        Config::set('mail.from', ['address' => setting('smtp.from_email'), 'name' => setting('smtp.from_name', setting('company.name', 'FEPO'))]);
         app('mail.manager')->purge('smtp');
     }
 

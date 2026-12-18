@@ -31,7 +31,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('cont/2fa', [Admin\UsersController::class, 'reconfigure2fa'])->middleware('admin.recent')->name('account.2fa');
 
         // Tarife versionate pentru ofertare
-        Route::middleware('admin.can:rates.manage')->group(function () {
+        Route::middleware(['module:offers', 'admin.can:rates.manage'])->group(function () {
             Route::get('tarife', [Admin\RateCardsController::class, 'index'])->name('rates.index');
             Route::post('tarife', [Admin\RateCardsController::class, 'store'])->name('rates.store');
             Route::get('tarife/{card}', [Admin\RateCardsController::class, 'edit'])->name('rates.edit');
@@ -41,7 +41,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         });
 
         // Pages & sections
-        Route::middleware('admin.can:prospecting')->group(function () {
+        Route::middleware(['module:prospecting', 'admin.can:prospecting'])->group(function () {
             Route::get('prospectare', [Admin\ProspectingController::class, 'index'])->name('prospects.index');
             Route::get('prospectare/cautari', [Admin\ProspectingController::class, 'searches'])->name('prospects.searches');
             Route::post('prospectare/cautari', [Admin\ProspectingController::class, 'storeSearch'])->middleware('throttle:20,1')->name('prospects.searches.store');
@@ -120,7 +120,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('cereri/{quote}/note', [Admin\QuotesController::class, 'note'])->middleware('admin.can:quotes.manage')->name('quotes.note');
             Route::get('cereri/{quote}/fisiere/{file}', [Admin\QuotesController::class, 'file'])->middleware('admin.can:quotes.files')->name('quotes.file');
             Route::post('cereri/{quote}/clarificare', [Admin\OffersController::class, 'clarify'])->middleware('admin.can:quotes.manage')->name('quotes.clarify');
-            Route::middleware('admin.can:offers.view')->group(function () {
+            Route::middleware(['module:offers', 'admin.can:offers.view'])->group(function () {
                 Route::get('oferte', [Admin\OffersController::class, 'index'])->name('offers.index');
                 Route::get('cereri/{quote}/oferte/{offer}', [Admin\OffersController::class, 'edit'])->name('offers.edit');
                 Route::get('cereri/{quote}/oferte/{offer}/pdf', [Admin\OffersController::class, 'pdf'])->name('offers.pdf');

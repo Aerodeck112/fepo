@@ -91,7 +91,7 @@ class Assistant
 
     public function systemPrompt(): string
     {
-        $company = setting('company.name', 'ARGENTO GROUP');
+        $company = setting('company.name', 'FEPO');
         $phones = collect(setting('company.phones', []))->map(fn ($p) => $p['label'].': '.$p['number'])->implode(', ');
         $kb = [];
         foreach (KnowledgeEntry::where('is_active', true)->orderBy('sort')->get() as $k) {
