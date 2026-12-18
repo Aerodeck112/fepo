@@ -8,7 +8,7 @@
  */
 const DRAFT_KEY = 'fepo_rfq_draft';
 const STARTED_KEY = 'fepo_rfq_started';
-const PREFILL_KEY = 'arg_ai_prefill';
+const PREFILL_KEY = 'fepo_ai_prefill';
 const NO_DRAFT = ['privacy', 'marketing', 'website', 'files[]', 'stash_remove[]'];
 const PREFILL_FIELDS = ['part_name', 'description', 'material', 'thickness', 'dimensions', 'tolerances', 'quantity', 'annual_volume', 'deadline', 'deadline_note'];
 

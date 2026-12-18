@@ -55,12 +55,12 @@ function initTracking() {
   const lead = $('[data-lead-ref]');
   if (lead) {
     // generate_lead fires once per reference: reloading the confirmation page does not count again.
-    const key = 'arg_lead_' + lead.textContent.trim();
+    const key = 'fepo_lead_' + lead.textContent.trim();
     if (!sessionStorage.getItem(key)) {
       sessionStorage.setItem(key, '1');
       track('generate_lead', { form_type: lead.dataset.leadRef || 'oferta' });
     }
-    try { sessionStorage.removeItem('arg_quote_draft'); } catch (_) { /* ignore */ }
+    try { sessionStorage.removeItem('fepo_rfq_draft'); } catch (_) { /* ignore */ }
   }
 }
 

@@ -46,7 +46,7 @@ Accesibilitate 97–100, bune practici 100, SEO 100 pe cele cinci pagini măsura
 - **Browsere**: doar Chromium. Firefox și Safari (inclusiv iOS) nu au fost verificate.
 - **Cititoare de ecran**: verificare automată și cu tastatura, fără test manual cu NVDA / VoiceOver.
 - **Capturile individuale**: din cele 52 de capturi ale laboratorului a fost privită o parte, nu toate.
-- **Texte juridice**: politicile de confidențialitate și cookies sunt adaptate, nevalidate de un jurist.
+- **Texte juridice**: politicile de confidențialitate și cookies sunt scrise și verificate față de comportamentul platformei, dar nu au fost revizuite de un jurist.
 
 ## Probleme cunoscute
 

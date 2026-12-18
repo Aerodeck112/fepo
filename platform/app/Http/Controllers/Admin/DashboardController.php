@@ -52,6 +52,11 @@ class DashboardController extends Controller
         if (! Project::where('is_published', true)->exists()) {
             $todo[] = ['Proiecte de referință (cu acordul clienților)', route('admin.res.index', 'projects'), 'content'];
         }
+        // Politica de confidențialitate promite ștergerea cererilor fără comandă după 3 ani de la ultimul contact.
+        $old = QuoteRequest::where('status', '!=', 'castigata')->where('updated_at', '<', now()->subYears(3))->count();
+        if ($old) {
+            $todo[] = ["Cereri mai vechi de 3 ani, fără comandă: $old – de șters conform politicii de confidențialitate", route('admin.quotes.index'), 'quotes.view'];
+        }
         if (blank(setting('company.legal_name')) || blank(setting('company.cui'))) {
             $todo[] = ['Datele juridice ale companiei (denumire, CUI, nr. registrul comerțului) – se completează manual', route('admin.settings.edit', 'company'), 'content'];
         }

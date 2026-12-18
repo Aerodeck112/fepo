@@ -22,13 +22,20 @@ pe găzduirea reală și are nevoie de câteva informații și decizii de la FEP
 
 ## Ce trebuie de la FEPO
 
-1. **Datele juridice** (denumire, CUI, nr. registrul comerțului) – se introduc manual din Administrare → Companie.
-2. **Validarea textelor** din pagini și a politicilor de confidențialitate și cookies (ideal de către un jurist).
-3. **Lista de utilaje, programele CAD/CAM, certificările**, dacă se doresc pe site. Paginile respective există, dar nu afișează
-   nimic neconfirmat.
-4. **Detalii despre cele 5 proiecte** (ce face piesa, material, anul) – acum au doar titlu și fotografii.
-5. **Acces la găzduire** (cPanel) și la contul Google (Search Console, eticheta existentă GT-P3NSNCPV) pentru lansare.
-6. **Datele SMTP** pentru trimiterea e-mailurilor.
+1. **Datele juridice** (denumire, CUI, nr. registrul comerțului) – FEPO le introduce ulterior din Administrare → Companie; apar
+   automat în subsol, în politici și în datele structurate.
+2. **Lista de utilaje, programele CAD/CAM, certificările** – se completează ulterior. Paginile respective nu afișează nimic neconfirmat.
+3. **Detalii despre cele 5 proiecte** (ce face piesa, material, anul) – acum au doar titlu și fotografii.
+4. **Acces la găzduire** (cPanel) și la contul Google (Search Console, eticheta existentă GT-P3NSNCPV) pentru lansare.
+5. **Datele SMTP** pentru trimiterea e-mailurilor.
+
+## Politici
+
+Politica de confidențialitate și politica de cookies sunt scrise complet (`database/content/fepo-legal.php`) și descriu ce face
+efectiv platforma: datele colectate, temeiurile, destinatarii, termenele de păstrare, cookie-urile și cheile din memoria browserului,
+toate verificate față de cod. Două puncte depind de FEPO și trebuie confirmate: termenul de 3 ani pentru cererile fără comandă
+(panoul de administrare semnalează cererile mai vechi, ștergerea se face manual) și termenul de 6 luni pentru candidaturi.
+Textele nu țin loc de consultanță juridică.
 
 ## Ce mai este de făcut din partea noastră
 

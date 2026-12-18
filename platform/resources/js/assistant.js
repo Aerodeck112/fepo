@@ -1,7 +1,7 @@
 import { track } from './consent.js';
 import { t, urls, locale } from './i18n.js';
 
-const PREFILL_KEY = 'arg_ai_prefill';
+const PREFILL_KEY = 'fepo_ai_prefill';
 const LABELS = {
   part_type: t('Tip piese'), material: t('Material'), process: t('Execuție'), description: t('Descriere'),
   quantity: t('Cantitate'), weight: t('Greutate'), dimensions: t('Dimensiuni'), deadline_note: t('Termen'),

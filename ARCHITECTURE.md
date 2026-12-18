@@ -259,7 +259,7 @@ Fișiere: `app/Support/TagConfig.php`, `resources/js/consent.js`, `resources/js/
 2. O singură cale de livrare: container GTM **sau** `gtag.js` direct, niciodată ambele.
 3. Dacă nu este configurat niciun identificator, `needsConsent` este fals: bannerul nu apare și nu se încarcă nicio etichetă.
 4. Mod `basic` (implicit): nicio etichetă Google nu se încarcă înainte de acord. Mod `advanced`: etichetele se încarcă cu Consent Mode setat pe „denied”.
-5. Alegerea se ține în cookie-ul `arg_consent` (180 de zile; analiză și marketing separat). Schimbarea versiunii politicii (`cookies.policy_version`) repune întrebarea. La retragerea acordului se șterg cookie-urile `_ga`, `_gid`, `_gat`, `_gcl_*` și pagina se reîncarcă.
+5. Alegerea se ține în cookie-ul `fepo_consent` (180 de zile; analiză și marketing separat). Schimbarea versiunii politicii (`cookies.policy_version`) repune întrebarea. La retragerea acordului se șterg cookie-urile `_ga`, `_gid`, `_gat`, `_gcl_*` și pagina se reîncarcă.
 6. Evenimentele trec printr-o listă albă de parametri: `form_type`, `link_label`, `step`, `file_count`, `source`, `project_type`, fiecare trunchiat la 60 de caractere. Evenimente emise: `rfq_started`, `rfq_step_completed`, `rfq_submitted`, `contact_submitted`, `generate_lead`, `phone_clicked`, `email_clicked`, `map_load`, `engineering_lab_opened`, `engineering_simulation_completed`, `ai_chat_open`, `ai_prefill_accepted`, plus clicurile marcate `data-track`.
 7. Modulele (configuratorul RFQ, Lab) nu apelează direct Google: emit evenimentul DOM `fepo:track`, preluat de `app.js`.
 8. Atribuirea primei vizite se face pe server, fără cookie propriu și fără JS: `utm_*`, calea de intrare și doar **gazda** referrer-ului, copiate în `quote_requests.meta` și apoi în lead.
