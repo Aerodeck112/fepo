@@ -7,7 +7,7 @@ use Illuminate\Validation\Rules\Password;
 class PasswordRules
 {
     /** A small list of very common passwords rejected regardless of length. */
-    private const COMMON = ['parola123456', 'password1234', 'argento12345', 'administrator', 'qwertyuiop12', '123456789012', 'admin1234567', 'argento2026!', 'Parola123456'];
+    private const COMMON = ['parola123456', 'password1234', 'fepo12345678', 'administrator', 'qwertyuiop12', '123456789012', 'admin1234567', 'fepo2026fepo!', 'Parola123456'];
 
     public static function rules(?string $email = null): array
     {

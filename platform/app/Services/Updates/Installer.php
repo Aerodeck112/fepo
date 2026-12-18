@@ -251,7 +251,7 @@ class Installer
                 if ($i > 0) {
                     sleep(2);
                 }
-                $r = Http::timeout(15)->withHeaders(['User-Agent' => 'Argento-Updater/'.$expected])->get(route('health', ['token' => $token]));
+                $r = Http::timeout(15)->withHeaders(['User-Agent' => 'FEPO-Updater/'.$expected])->get(route('health', ['token' => $token]));
                 $j = $r->successful() ? $r->json() : null;
                 if (($j['ok'] ?? false) && ($j['version'] ?? null) === $expected) {
                     return null;

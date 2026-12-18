@@ -112,7 +112,7 @@ if (! function_exists('company_email')) {
     {
         $emails = setting('company.emails', []);
 
-        return $emails[0]['email'] ?? 'contact@argentometal.ro';
+        return $emails[0]['email'] ?? 'office@fepo.ro';
     }
 }
 

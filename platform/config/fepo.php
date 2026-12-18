@@ -13,7 +13,6 @@ return [
         'en' => ['name' => 'English', 'prefix' => 'en', 'og' => 'en_GB', 'segments' => ['technologies' => 'technologies', 'services' => 'services', 'projects' => 'projects', 'sent' => 'request-sent', 'lab' => 'engineering-lab']],
         'de' => ['name' => 'Deutsch', 'prefix' => 'de', 'og' => 'de_DE', 'segments' => ['technologies' => 'technologien', 'services' => 'leistungen', 'projects' => 'projekte', 'sent' => 'anfrage-gesendet', 'lab' => 'engineering-lab']],
         'hu' => ['name' => 'Magyar', 'prefix' => 'hu', 'og' => 'hu_HU', 'segments' => ['technologies' => 'technologiak', 'services' => 'szolgaltatasok', 'projects' => 'projektek', 'sent' => 'ajanlatkeres-elkuldve', 'lab' => 'engineering-lab']],
-        'bg' => ['name' => 'Български', 'prefix' => 'bg', 'og' => 'bg_BG', 'segments' => ['technologies' => 'tehnologii', 'services' => 'uslugi', 'projects' => 'proekti', 'sent' => 'zapitvane-izprateno', 'lab' => 'engineering-lab']],
         'it' => ['name' => 'Italiano', 'prefix' => 'it', 'og' => 'it_IT', 'segments' => ['technologies' => 'tecnologie', 'services' => 'servizi', 'projects' => 'progetti', 'sent' => 'richiesta-inviata', 'lab' => 'engineering-lab']],
         'fr' => ['name' => 'Français', 'prefix' => 'fr', 'og' => 'fr_FR', 'segments' => ['technologies' => 'technologies', 'services' => 'services', 'projects' => 'projets', 'sent' => 'demande-envoyee', 'lab' => 'engineering-lab']],
     ],
@@ -21,7 +20,7 @@ return [
     'updates' => [
         // Trusted Ed25519 public keys (base64). Update packages must be signed by one of these.
         // The private key is never stored on the server nor inside packages.
-        // Cheia de semnare ARGENTO GROUP se generează la primul release (tools/release.php keygen);
+        // Cheia de semnare FEPO se generează la primul release (tools/release.php keygen);
         // cheia privată rămâne în afara hostingului și a repo-ului.
         'public_keys' => [],
         'max_package_bytes' => 120 * 1024 * 1024,

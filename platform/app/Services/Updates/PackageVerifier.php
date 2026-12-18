@@ -9,7 +9,7 @@ use ZipArchive;
  * Verifies a signed update package.
  *
  * Layout:
- *   manifest.json   – {"format":1,"app":"argento","key_id":"…","version":"1.1.0","min_from":"1.0.0",
+ *   manifest.json   – {"format":1,"app":"fepo","key_id":"…","version":"1.1.0","min_from":"1.0.0",
  *                      "php_min":"8.3.0","extensions":[…],"changelog":"…","files":{"path":"sha256"},"delete":[…]}
  *   manifest.sig    – base64 Ed25519 detached signature of the exact manifest.json bytes
  *   files/<path>    – payload, one entry per manifest file
@@ -69,7 +69,7 @@ class PackageVerifier
             $keyId = $this->verifySignature($manifestRaw, trim($sig));
             $m = json_decode($manifestRaw, true, 64, JSON_THROW_ON_ERROR);
 
-            if (($m['format'] ?? null) !== 1 || ($m['app'] ?? null) !== 'argento') {
+            if (($m['format'] ?? null) !== 1 || ($m['app'] ?? null) !== 'fepo') {
                 throw new RuntimeException('Pachetul nu este destinat acestei aplicații.');
             }
             if (($m['key_id'] ?? null) !== $keyId) {

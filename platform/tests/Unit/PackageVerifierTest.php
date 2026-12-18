@@ -25,7 +25,7 @@ class PackageVerifierTest extends TestCase
     /** Builds a package; $mutate may alter manifest or entries before writing. */
     private function pkg(array $files = ['app/Test.php' => '<?php // ok'], array $manifest = [], ?callable $zipHook = null, bool $sign = true, ?string $secret = null): string
     {
-        $m = array_merge(['format' => 1, 'app' => 'argento', 'key_id' => 'test-key', 'version' => '1.0.1', 'min_from' => '1.0.0', 'php_min' => '8.3.0',
+        $m = array_merge(['format' => 1, 'app' => 'fepo', 'key_id' => 'test-key', 'version' => '1.0.1', 'min_from' => '1.0.0', 'php_min' => '8.3.0',
             'files' => array_map(fn ($c) => hash('sha256', $c), $files), 'delete' => []], $manifest);
         $json = json_encode($m);
         $path = $this->dir.'/p'.uniqid().'.zip';

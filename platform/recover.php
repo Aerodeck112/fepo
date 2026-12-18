@@ -1,6 +1,6 @@
 <?php
 /**
- * ARGENTO GROUP – recuperare de urgență, independentă de framework.
+ * FEPO – recuperare de urgență, independentă de framework.
  * Se rulează DOAR din linia de comandă (cPanel → Terminal, sau o sarcină cron temporară):
  *
  *   php recover.php status
@@ -41,7 +41,7 @@ function open_backup(string $backups, ?string $name): ZipArchive
     $zip = new ZipArchive();
     if (! is_file($path) || $zip->open($path, ZipArchive::CHECKCONS) !== true) { fail('Backup-ul nu există sau este corupt: '.$path); }
     $m = json_decode((string) $zip->getFromName('manifest.json'), true);
-    if (($m['app'] ?? '') !== 'argento') { fail('Arhiva nu este un backup ARGENTO GROUP.'); }
+    if (($m['app'] ?? '') !== 'fepo') { fail('Arhiva nu este un backup FEPO.'); }
     foreach ($m['files'] as $n => $h) {
         if (hash('sha256', (string) $zip->getFromName($n)) !== $h) { fail('Hash incorect în backup: '.$n); }
     }

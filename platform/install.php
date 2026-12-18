@@ -1,6 +1,6 @@
 <?php
 /**
- * ARGENTO GROUP – instalator pentru cPanel.
+ * FEPO – instalator pentru cPanel.
  *
  * Pași: verificarea serverului → cheia de instalare → baza de date și administratorul →
  * instalare (migrații, conținut inițial) → verificări finale. După instalare se creează
@@ -71,7 +71,7 @@ function bytes(string $v): int
 }
 function page(string $title, string $body): void
 {
-    echo '<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>'.e($title).' – Instalare ARGENTO GROUP</title><style>
+    echo '<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>'.e($title).' – Instalare FEPO</title><style>
     body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0F1011;color:#0F1011}
     main{max-width:760px;margin:2rem auto;background:#fff;padding:2rem 2.25rem;border-top:4px solid #FFC40E}
     h1{font-size:1.6rem;margin:0 0 1rem;color:#0F1011}h2{font-size:1.1rem;margin:1.75rem 0 .5rem}
@@ -203,7 +203,7 @@ if ($step === 'install' && ! $errors) {
             $key = 'base64:'.base64_encode(random_bytes(32));
             $https = str_starts_with($d['app_url'], 'https://');
             $env = implode("\n", [
-                'APP_NAME="ARGENTO GROUP"', 'APP_ENV=production', 'APP_KEY='.$key, 'APP_DEBUG=false', 'APP_URL='.$d['app_url'],
+                'APP_NAME="FEPO"', 'APP_ENV=production', 'APP_KEY='.$key, 'APP_DEBUG=false', 'APP_URL='.$d['app_url'],
                 'APP_LOCALE=ro', 'APP_FALLBACK_LOCALE=ro', 'APP_TIMEZONE=Europe/Bucharest',
                 'LOG_CHANNEL=daily', 'LOG_LEVEL=warning', 'LOG_DAILY_DAYS=30',
                 'DB_CONNECTION=mysql', 'DB_HOST='.env_value($d['db_host']), 'DB_PORT='.$d['db_port'], 'DB_DATABASE='.env_value($d['db_name']),
@@ -312,7 +312,7 @@ if ($blocking) {
     <h2>5. Administrator</h2><div class="grid"><div><label for="admin_name">Nume</label><input id="admin_name" name="admin_name" value="'.$v('admin_name').'" required></div><div><label for="admin_email">Email</label><input id="admin_email" name="admin_email" type="email" value="'.$v('admin_email').'" required></div>
     <div><label for="admin_pass">Parolă</label><input id="admin_pass" name="admin_pass" type="password" minlength="12" required></div><div><label for="admin_pass2">Confirmare parolă</label><input id="admin_pass2" name="admin_pass2" type="password" minlength="12" required></div></div>
     <p class="hint">Minimum 12 caractere, cu litere mari, mici și cifre. La prima autentificare se configurează obligatoriu 2FA.</p>
-    <label for="notify">Email pentru notificări cereri noi <span class="hint">(opțional)</span></label><input id="notify" name="notify" type="email" value="'.$v('notify', 'contact@argentometal.ro').'">
+    <label for="notify">Email pentru notificări cereri noi <span class="hint">(opțional)</span></label><input id="notify" name="notify" type="email" value="'.$v('notify', 'office@fepo.ro').'">
     <button type="submit">Instalează</button></form>';
 }
-page('Instalare ARGENTO GROUP', $body);
+page('Instalare FEPO', $body);

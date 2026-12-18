@@ -36,7 +36,7 @@ class BackupService
     public function create(string $type = 'complet', ?int $userId = null, string $notes = '', array $extraFiles = []): Backup
     {
         @set_time_limit(0);
-        $name = 'argento-'.$type.'-'.now()->format('Ymd-His').'-'.Str::lower(Str::random(6)).'.zip';
+        $name = 'fepo-'.$type.'-'.now()->format('Ymd-His').'-'.Str::lower(Str::random(6)).'.zip';
         $backup = Backup::create(['filename' => $name, 'type' => $type, 'status' => 'in_lucru', 'app_version' => config('fepo.version'), 'created_by' => $userId, 'notes' => $notes]);
         $path = self::dir().'/'.$name;
         try {
@@ -67,13 +67,13 @@ class BackupService
                 }
             }
             $manifest = [
-                'format' => 1, 'app' => 'argento', 'type' => $type, 'app_version' => config('fepo.version'),
+                'format' => 1, 'app' => 'fepo', 'type' => $type, 'app_version' => config('fepo.version'),
                 'created_at' => now()->toIso8601String(), 'tables' => $tables, 'files' => $files,
                 // Needed to re-encrypt secrets if restored on an installation with a different APP_KEY.
                 'app_key' => config('app.key'),
             ];
             $zip->addFromString('manifest.json', json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
-            $zip->setArchiveComment('ARGENTO backup '.$type.' '.now()->toIso8601String());
+            $zip->setArchiveComment('FEPO backup '.$type.' '.now()->toIso8601String());
             if (! $zip->close()) {
                 throw new RuntimeException('Arhiva nu a putut fi finalizată (spațiu pe disc?).');
             }
@@ -103,7 +103,7 @@ class BackupService
             throw new RuntimeException('Arhiva de backup este coruptă.');
         }
         $manifest = json_decode((string) $zip->getFromName('manifest.json'), true);
-        if (! is_array($manifest) || ($manifest['app'] ?? '') !== 'argento') {
+        if (! is_array($manifest) || ($manifest['app'] ?? '') !== 'fepo') {
             throw new RuntimeException('Arhiva nu este un backup ARGENTO GROUP.');
         }
         foreach ($manifest['files'] as $name => $hash) {
@@ -119,7 +119,7 @@ class BackupService
             }
         }
         $sql = (string) $zip->getFromName('database.sql');
-        if (! str_contains($sql, 'CREATE TABLE') || ! str_contains($sql, '-- ARGENTO dump end')) {
+        if (! str_contains($sql, 'CREATE TABLE') || ! str_contains($sql, '-- FEPO dump end')) {
             throw new RuntimeException('Dump-ul bazei de date este incomplet.');
         }
         $zip->close();
@@ -132,7 +132,7 @@ class BackupService
     {
         $pdo = DB::connection()->getPdo();
         $fh = fopen($file, 'w');
-        fwrite($fh, "-- ARGENTO dump ".now()->toIso8601String()."\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n");
+        fwrite($fh, "-- FEPO dump ".now()->toIso8601String()."\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n");
         $tables = [];
         foreach (DB::select('SHOW FULL TABLES WHERE Table_type = "BASE TABLE"') as $row) {
             $t = array_values((array) $row)[0];
@@ -162,7 +162,7 @@ class BackupService
                 fwrite($fh, 'INSERT INTO `'.$t.'` '.$cols.' VALUES '.implode(',', $batch).";\n");
             }
         }
-        fwrite($fh, "SET FOREIGN_KEY_CHECKS=1;\n-- ARGENTO dump end\n");
+        fwrite($fh, "SET FOREIGN_KEY_CHECKS=1;\n-- FEPO dump end\n");
         fclose($fh);
 
         return $tables;

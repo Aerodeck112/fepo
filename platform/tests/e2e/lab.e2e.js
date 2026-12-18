@@ -22,7 +22,8 @@ async function open(browser, ctxOpts = {}, init = null, url = URL) {
     const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, ...ctxOpts });
     const page = await ctx.newPage();
     const errors = [];
-    page.on('console', (m) => { if (m.type() === 'error' && !NOISE.test(m.text())) errors.push(m.text()); });
+    page.on('console', (m) => { if (m.type() === 'error' && !NOISE.test(m.text()) && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+    page.on('response', (r) => { if (r.status() >= 400) errors.push(`HTTP ${r.status()} ${r.url()}`); });
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     await page.addInitScript(() => { window.__track = []; window.addEventListener('fepo:track', (e) => window.__track.push(e.detail.event)); });
     if (init) await page.addInitScript(init);
