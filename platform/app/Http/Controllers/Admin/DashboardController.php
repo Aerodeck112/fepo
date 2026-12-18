@@ -27,7 +27,7 @@ class DashboardController extends Controller
             'Cereri calificate' => QuoteRequest::visibleTo($u)->whereIn('status', ['in_analiza', 'info_necesare', 'oferta_trimisa', 'castigata'])->count(),
             'Oferte trimise' => QuoteRequest::visibleTo($u)->where('status', 'oferta_trimisa')->count(),
             'Comenzi câștigate' => QuoteRequest::visibleTo($u)->where('status', 'castigata')->count(),
-            'Oferte în lucru (ciornă sau de trimis)' => \App\Models\Offer::whereIn('status', ['ciorna', 'aprobata'])->whereHas('quote', fn ($w) => $w->visibleTo($u))->count(),
+            'Oportunități deschise în CRM' => \App\Models\Crm\CrmOpportunity::whereNull('closed_at')->count(),
             'Cereri în ultimele 30 de zile' => QuoteRequest::visibleTo($u)->where('created_at', '>=', now()->subDays(30))->count(),
             'Emailuri în așteptare' => MailOutbox::where('status', 'pending')->count(),
             'Emailuri eșuate' => MailOutbox::where('status', 'failed')->count(),

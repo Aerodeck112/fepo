@@ -39,6 +39,15 @@ class SeoController extends Controller
         foreach (Project::where('is_published', true)->whereIn('locale', $enabled)->orderBy('sort')->get() as $p) {
             $entries[] = [project_url($p), $p->updated_at, []];
         }
+        if (setting('lab.enabled', true)) {
+            $alt = [];
+            foreach ($enabled as $code) {
+                $alt[$code] = url(\App\Support\Locales::prefix($code).'/'.\App\Support\Locales::segment('lab', $code));
+            }
+            foreach ($alt as $href) {
+                $entries[] = [$href, null, $alt];
+            }
+        }
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'."\n";
         foreach ($entries as [$loc, $mod, $alt]) {
             $xml .= '  <url><loc>'.e($loc).'</loc>'.($mod ? '<lastmod>'.$mod->toAtomString().'</lastmod>' : '');

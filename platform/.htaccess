@@ -1,5 +1,5 @@
-# ARGENTO GROUP – folosit când pachetul este dezarhivat direct în public_html.
-# Recomandat: setați rădăcina domeniului pe directorul public/ (vezi docs/INSTALARE.md).
+# FEPO – folosit când pachetul este dezarhivat direct în public_html.
+# Recomandat: setați rădăcina domeniului pe directorul public/ (vezi INSTALLATION.md).
 Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On

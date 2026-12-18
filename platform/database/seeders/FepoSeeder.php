@@ -101,9 +101,9 @@ class FepoSeeder extends Seeder
             'seo.default_og_image_id' => $this->mid('stanta-progresiva-elemente-metalice-izometric'),
             'notifications.recipients' => ['office@fepo.ro'],
             'locales.enabled' => ['ro'],
+            'locales.review_notice' => false, // nu există traduceri; avertismentul se activează când se adaugă o limbă
             'motion.enabled' => true,
             'lab.enabled' => true,
-            'locales.review_notice' => true,
             'claims.preview' => false,
             'ai.enabled' => false,
             'ai.model' => 'claude-opus-5-5',

@@ -24,7 +24,7 @@
     RewriteRule ^ index.php [L]
 </IfModule>
 
-# ARGENTO GROUP: fișiere ascunse interzise, cache lung pentru asset-uri versionate
+# FEPO: fișiere ascunse interzise, cache lung pentru asset-uri versionate
 <FilesMatch "^\.">
     Require all denied
 </FilesMatch>

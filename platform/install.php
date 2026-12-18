@@ -35,7 +35,7 @@ if (empty($_SESSION['csrf'])) {
 
 $keyFile = $ROOT.'/storage/app/private/install-key.txt';
 if (! is_file($keyFile) && is_writable(dirname($keyFile))) {
-    file_put_contents($keyFile, 'ARG-'.strtoupper(bin2hex(random_bytes(10)))."\n");
+    file_put_contents($keyFile, 'FEPO-'.strtoupper(bin2hex(random_bytes(10)))."\n");
     @chmod($keyFile, 0600);
 }
 $installKey = is_file($keyFile) ? trim((string) file_get_contents($keyFile)) : '';
@@ -304,7 +304,7 @@ if ($blocking) {
     <h2>2. Cheia de instalare</h2>
     <p class="hint">Protejează instalarea împotriva altor persoane. Deschideți în cPanel → File Manager fișierul <code>storage/app/private/install-key.txt</code> și copiați conținutul.</p>
     <label for="install_key">Cheie de instalare</label><input id="install_key" name="install_key" required>
-    <h2>3. Site</h2><label for="app_url">Adresa site-ului</label><input id="app_url" name="app_url" value="'.$v('app_url', $defaultUrl).'" required><p class="hint">Cu https:// și fără / la final. Exemplu: https://www.argento-group.com</p>
+    <h2>3. Site</h2><label for="app_url">Adresa site-ului</label><input id="app_url" name="app_url" value="'.$v('app_url', $defaultUrl).'" required><p class="hint">Cu https:// și fără / la final. Exemplu: https://www.fepo.ro</p>
     <h2>4. Baza de date</h2><p class="hint">Creați în cPanel → MySQL Databases o bază de date nouă și un utilizator cu toate privilegiile pe ea.</p>
     <div class="grid"><div><label for="db_host">Server</label><input id="db_host" name="db_host" value="'.$v('db_host', 'localhost').'" required></div><div><label for="db_port">Port</label><input id="db_port" name="db_port" value="'.$v('db_port', '3306').'" required></div>
     <div><label for="db_name">Nume bază de date</label><input id="db_name" name="db_name" value="'.$v('db_name').'" required></div><div><label for="db_user">Utilizator</label><input id="db_user" name="db_user" value="'.$v('db_user').'" required></div></div>

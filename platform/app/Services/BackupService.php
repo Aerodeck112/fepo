@@ -104,7 +104,7 @@ class BackupService
         }
         $manifest = json_decode((string) $zip->getFromName('manifest.json'), true);
         if (! is_array($manifest) || ($manifest['app'] ?? '') !== 'fepo') {
-            throw new RuntimeException('Arhiva nu este un backup ARGENTO GROUP.');
+            throw new RuntimeException('Arhiva nu este un backup FEPO.');
         }
         foreach ($manifest['files'] as $name => $hash) {
             $stream = $zip->getStream($name);
@@ -278,9 +278,12 @@ class BackupService
 
     public function prune(int $keep = 10): void
     {
-        foreach (Backup::where('type', 'complet')->latest()->skip($keep)->take(100)->get() as $b) {
-            @unlink($b->absolutePath());
-            $b->delete();
+        // Se păstrează ultimele $keep din fiecare tip (complet, pre_actualizare, pre_restaurare), ca backupurile automate să nu se adune la nesfârșit.
+        foreach (Backup::query()->distinct()->pluck('type') as $type) {
+            foreach (Backup::where('type', $type)->latest()->skip($keep)->take(100)->get() as $b) {
+                @unlink($b->absolutePath());
+                $b->delete();
+            }
         }
     }
 }

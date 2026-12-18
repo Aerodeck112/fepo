@@ -32,7 +32,7 @@
 .kanban__head h2 { font-size: 0.92rem; margin: 0; }
 .kanban__head .badge { background: var(--grafit); color: #fff; }
 .kanban__list { flex: 1; overflow-y: auto; padding: 0 0.5rem 0.5rem; display: grid; gap: 0.5rem; align-content: start; min-height: 90px; }
-.kanban__col.is-over { outline: 3px solid var(--teal); outline-offset: -3px; background: #fff8dc; }
+.kanban__col.is-over { outline: 3px solid var(--teal); outline-offset: -3px; background: #e8effb; }
 .kanban__more { padding: 0 0.75rem 0.6rem; margin: 0; }
 .kcard { background: var(--alb); border: 1px solid var(--zinc); border-left: 4px solid var(--zinc); padding: 0.6rem 0.65rem; }
 .kcard[draggable='true'] { cursor: grab; }

@@ -13,6 +13,7 @@ class LabController extends Controller
 {
     public function show()
     {
+        abort_unless((bool) setting('lab.enabled', true), 404); // laboratorul se poate opri din administrare
         $loc = app()->getLocale();
         $all = require database_path('content/lab.php');
         $lab = $all[$loc] ?? ($loc === Locales::default() ? $all['ro'] : $all['en']);

@@ -1,0 +1,5 @@
+build/
+dist/
+*.secret
+*.key
+node_modules/
