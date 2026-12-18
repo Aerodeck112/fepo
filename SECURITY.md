@@ -226,7 +226,7 @@ Lucruri care nu sunt implementate sau care depind de configurarea serverului.
 
 1. **Cheia publică de semnare lipsește din repo.** `updates.public_keys` este gol; până la adăugarea unei chei nu poate fi instalată nicio actualizare (vezi UPDATE_GUIDE.md §1).
 2. **Backup-urile nu sunt criptate și conțin `APP_KEY`.** Manifestul fiecărui backup include cheia aplicației, iar backup-ul complet include toate fișierele private (desene ale clienților, atașamente). Un backup descărcat trebuie tratat ca un secret; cine îl obține poate decripta secretele din baza de date.
-3. **Backup-urile stau pe același server.** Nu există copiere automată în altă locație; descărcarea periodică este manuală. Backup-urile `pre_actualizare` și `pre_restaurare` nu sunt curățate automat.
+3. **Backup-urile stau pe același server.** Nu există copiere automată în altă locație; descărcarea periodică este manuală.
 4. **Antivirusul este opțional.** Pe hosting partajat fără ClamAV, fișierele clienților rămân `not_scanned`. Verificările de conținut reduc riscul pentru server, nu și pentru calculatorul pe care fișierul este deschis.
 5. **Fișierele CAD sunt verificate doar structural** (antet / format). Un fișier valid ca format, dar rău-intenționat pentru un anumit program CAD, nu este detectat.
 6. **Proxy-uri de încredere: toate, implicit** (`TRUSTED_PROXIES=*` în `bootstrap/app.php`). Dacă serverul nu se află în spatele unui proxy, antetul `X-Forwarded-For` poate fi falsificat, ceea ce slăbește limitele pe IP și IP-ul din audit. Pe un asemenea server, setați `TRUSTED_PROXIES` în `.env`.

@@ -273,7 +273,7 @@ if ($step === 'install' && ! $errors) {
             require_once $ROOT.'/bootstrap/php_cli.php';
             [$phpPath, $phpFound] = fepo_cli_php();
             $php = e($phpPath);
-            $html .= '</table><p class="hint">Dacă /.env răspunde cu 200, mutați documentul rădăcină al domeniului pe directorul <code>public</code> (cPanel → Domains) – vezi docs/INSTALARE.md.</p>
+            $html .= '</table><p class="hint">Dacă /.env răspunde cu 200, mutați documentul rădăcină al domeniului pe directorul <code>public</code> (cPanel → Domains) – vezi INSTALLATION.md.</p>
             <h2>Pas obligatoriu: cron</h2><p>În cPanel → Cron Jobs, adăugați o sarcină care rulează în fiecare minut:</p>
             <p><code>* * * * * '.$php.' '.e($ROOT).'/artisan schedule:run &gt;/dev/null 2&gt;&amp;1</code></p>
             <p class="hint">Folosiți calea completă de mai sus, nu doar <code>php</code>: PHP-ul din cron este separat de cel al site-ului și poate fi o versiune mai veche.'

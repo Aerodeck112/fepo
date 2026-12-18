@@ -180,14 +180,14 @@ La orice eroare după pasul 2:
 | `esuat_restaurat` | eșuată; fișierele și baza de date au fost restaurate automat |
 | `esuat_critic` | eșuată, iar restaurarea automată nu a reușit → folosiți `recover.php` (§7) |
 
-Mesajul de eroare pentru `esuat_critic` trimite la `docs/ACTUALIZARI.md`, fișier care nu există în repo; procedura este cea din §7 de mai jos.
+Pentru starea `esuat_critic`, procedura este cea din §7 de mai jos.
 
 ### Despre backup-uri
 
 - Se păstrează în `storage/app/private/backups` (în afara rădăcinii web, cu `.htaccess` „Require all denied”, permisiuni 600).
 - Tipuri: `complet` (bază de date + `public/media` + `storage/app/private`), `pre_actualizare` (bază de date + fișierele de cod atinse), `pre_restaurare` (creat automat înaintea unei restaurări), `incarcat`.
 - Backup-ul `pre_actualizare` **nu** conține `public/media` și fișierele private: actualizările nu le pot modifica.
-- Curățarea automată (`backups.keep`, implicit 10) șterge doar backup-urile de tip `complet`. Cele `pre_actualizare` și `pre_restaurare` se adună și trebuie șterse manual din *Administrare → Backup*.
+- Curățarea automată (`backups.keep`, implicit 10) păstrează ultimele N backup-uri din fiecare tip (`complet`, `pre_actualizare`, `pre_restaurare`) și le șterge pe cele mai vechi.
 - Faceți un backup complet și descărcați-l înaintea unei actualizări importante.
 
 ## 6. Verificarea de sănătate

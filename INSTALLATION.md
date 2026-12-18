@@ -175,7 +175,7 @@ Ce rulează prin cron: trimiterea emailurilor din coadă (în fiecare minut), ba
 | `/storage/logs/laravel.log` | nu răspunde 200 |
 | `/vendor/autoload.php` | nu răspunde 200 |
 
-Dacă `/.env` răspunde 200, mutați imediat rădăcina domeniului pe directorul `public` (§2). Pagina de rezultat trimite aici la `docs/INSTALARE.md`, fișier care nu există; ghidul valabil este cel de față. Pe unele servere cererile către propriul domeniu sunt blocate; atunci coloana arată „fără răspuns” și verificarea trebuie făcută din browser.
+Dacă `/.env` răspunde 200, mutați imediat rădăcina domeniului pe directorul `public` (§2). Pe unele servere cererile către propriul domeniu sunt blocate; atunci coloana arată „fără răspuns” și verificarea trebuie făcută din browser.
 
 **De făcut manual:**
 

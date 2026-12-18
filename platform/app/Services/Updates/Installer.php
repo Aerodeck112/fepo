@@ -155,7 +155,7 @@ class Installer
                 @unlink(storage_path('framework/down'));
             }
             $this->record->update(['status' => $this->record->status === 'esuat_critic' ? 'esuat_critic' : 'esuat_restaurat', 'finished_at' => now()]);
-            throw new RuntimeException('Actualizarea a eșuat: '.$e->getMessage().' '.($this->record->status === 'esuat_critic' ? 'Restaurarea automată NU a reușit – urmați procedura din docs/ACTUALIZARI.md.' : 'Fișierele și baza de date au fost restaurate.'), 0, $e);
+            throw new RuntimeException('Actualizarea a eșuat: '.$e->getMessage().' '.($this->record->status === 'esuat_critic' ? 'Restaurarea automată NU a reușit – urmați procedura din UPDATE_GUIDE.md.' : 'Fișierele și baza de date au fost restaurate.'), 0, $e);
         } finally {
             $this->rrmdir($staging);
             flock($lock, LOCK_UN);

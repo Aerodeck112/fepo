@@ -294,7 +294,7 @@ Puncte de intrare Vite: `resources/js/app.js` (site), `resources/js/lab/hero.js`
 
 - Rută `/engineering-lab` (și variantele cu prefix), `LabController`; datele ajung în pagină ca JSON în `<script id="lab-data">`.
 - 3D se folosește doar dacă există WebGL2, dispozitivul nu este slab și nu este activă economisirea datelor. Altfel pagina rămâne utilizabilă: listă de componente, panou de informații, mod educativ, glosar.
-- Setarea `lab.enabled` controlează afișarea invitației în Lab pe site (`sections/lab_teaser`, `pages/home`). Nu a fost verificat dacă ruta însăși se dezactivează cu această setare.
+- Setarea `lab.enabled` controlează invitația în Lab de pe site (`sections/lab_teaser`, `pages/home`), intrarea din sitemap și pagina însăși: cu setarea oprită, `/engineering-lab` răspunde 404.
 
 ## 13. Comenzi și sarcini programate
 
@@ -323,11 +323,6 @@ Descris pe larg în [UPDATE_GUIDE.md](UPDATE_GUIDE.md).
 
 ## 15. Urme ale platformei de origine
 
-Aplicația este un fork al unei platforme interne de grup, iar rebranduirea era încă în curs la data scrierii acestui document (fișiere din `platform/` au fost modificate în timpul redactării). La ultima verificare mai rămâneau texte moștenite, fără efect funcțional:
-
-- comentariile „ARGENTO GROUP” din `platform/.htaccess` și `platform/public/.htaccess`;
-- exemplul de adresă (`https://www.argento-group.com`) din formularul instalatorului și exemplul de server din setările SMTP;
-- `platform/README.md` și `platform/CHANGELOG.md`, care descriu platforma de grup (7 limbi, ofertare, prospectare);
-- configurarea modulului oprit de prospectare din `config/fepo.php`.
-
-Trimiteri către documente inexistente: `platform/README.md`, `platform/.htaccess`, pagina de rezultat a instalatorului și mesajul de eroare din `Installer` indică `docs/INSTALARE.md`, `docs/ACTUALIZARI.md` și `docs/BRIEF.md`, care nu există în repo. Echivalentele sunt [INSTALLATION.md](INSTALLATION.md) și [UPDATE_GUIDE.md](UPDATE_GUIDE.md).
+Aplicația este un fork al unei platforme interne de grup. Textele vizibile au fost trecute pe marca FEPO. Rămân în cod, fără efect
+pentru vizitatori, modulele oprite de prospectare și de calcul al ofertelor (cu vederile și configurarea lor din `config/fepo.php`),
+care păstrează formulări ale platformei de origine și trebuie revizuite dacă vor fi vreodată pornite.
