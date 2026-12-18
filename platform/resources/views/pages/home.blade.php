@@ -5,13 +5,14 @@
     $phases = array_values(array_filter($scene['items'] ?? [], fn ($i) => ! empty($i['title'])));
     $fallback = media_named('stanta-progresiva-elemente-metalice-izometric.jpg');
     $hasLab = setting('lab.enabled', true) && view()->exists('partials.hero-die');
+    $animated = $hasLab && $phases && setting('hero.animation_enabled', true); // oprită din administrare → doar posterul static
 @endphp
 @section('content')
-    <section class="hero on-dark" aria-labelledby="hero-title" data-hero-scroll @if ($hasLab && $phases) style="--phases: {{ count($phases) }}" @else data-hero-static @endif>
+    <section class="hero on-dark" aria-labelledby="hero-title" data-hero-scroll @if ($animated) style="--phases: {{ count($phases) }}" @else data-hero-static @endif>
         <div class="hero__sticky">
             <div class="hero__stage">
                 @if ($hasLab)
-                    @include('partials.hero-die')
+                    @include('partials.hero-die', ['heroDieStatic' => ! $animated])
                 @elseif ($fallback)
                     <figure class="hero__photo"><x-img :media="$fallback" sizes="(max-width: 900px) 100vw, 60vw" :eager="true" /></figure>
                 @endif
@@ -25,7 +26,7 @@
                         <a class="btn btn--line" href="{{ page_url('solicita-oferta') }}" data-track="cta_click" data-track-label="hero_oferta" data-magnetic>{{ __('Solicită o ofertă') }}</a>
                     </div>
                 </div>
-                @if ($hasLab && $phases)
+                @if ($animated)
                     <div class="hero__phases" data-hero-phases aria-hidden="true">
                         <ol>
                             @foreach ($phases as $i => $p)

@@ -71,6 +71,30 @@ class StructuredData
         ];
     }
 
+    /** Paginile de serviciu FEPO (cheile de traducere ale paginilor din database/content/fepo.php). */
+    public const SERVICE_PAGES = ['analize-tehnice', 'proiectare', 'realizare-stante', 'matrite', 'proiecte-industriale-speciale'];
+
+    /**
+     * Întrebările pe care le afișează secțiunile „faq” ale unei pagini, cu aceeași selecție ca resources/views/sections/faq.blade.php
+     * (publicate, în limba curentă, opțional pe categorie), fără dubluri.
+     */
+    public static function faqsShown(array $sections): \Illuminate\Support\Collection
+    {
+        $out = collect();
+        foreach ($sections as $s) {
+            if (($s['type'] ?? null) !== 'faq' || ! view()->exists('sections.faq')) {
+                continue;
+            }
+            $q = \App\Models\Faq::published();
+            if (! empty($s['data']['category'])) {
+                $q->where('category', $s['data']['category']);
+            }
+            $out = $out->concat($q->get());
+        }
+
+        return $out->unique('id')->values();
+    }
+
     public static function faq($faqs): array
     {
         return [
@@ -78,9 +102,29 @@ class StructuredData
             '@type' => 'FAQPage',
             'mainEntity' => $faqs->map(fn ($f) => [
                 '@type' => 'Question', 'name' => $f->question,
-                'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f->answer],
+                'acceptedAnswer' => ['@type' => 'Answer', 'text' => self::plain($f->answer)],
             ])->values()->all(),
         ];
+    }
+
+    /** Service pentru o pagină de serviciu din CMS: doar nume, descrierea paginii, furnizor și aria deservită. */
+    public static function servicePage(string $name, ?string $description, string $url): array
+    {
+        return array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'Service',
+            'name' => $name,
+            'description' => $description,
+            'provider' => ['@id' => url('/').'#organizatie'],
+            'areaServed' => 'RO',
+            'url' => $url,
+        ]);
+    }
+
+    /** Răspunsul afișat (Markdown) ca text simplu. */
+    private static function plain(?string $text): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) md($text)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
     }
 
     public static function service($service): array

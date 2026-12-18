@@ -82,4 +82,60 @@ class SeoTest extends TestCase
         $this->assertSame("User-agent: *\nDisallow: /\n", $this->get('/robots.txt')->getContent());
         $this->app['env'] = 'testing';
     }
+
+    /** @return array{0: list<array<string, mixed>>, 1: string} blocurile JSON-LD ale paginii, decodate (JSON valid, cu nonce) */
+    private function jsonLd(string $url): array
+    {
+        $html = $this->get($url)->assertOk()->getContent();
+        preg_match_all('~<script type="application/ld\+json" nonce="[^"]+">(.*?)</script>~s', $html, $m);
+        $this->assertSame(substr_count($html, 'application/ld+json'), count($m[1]), "JSON-LD fără nonce: $url");
+
+        return [array_map(fn ($j) => json_decode($j, true, 512, JSON_THROW_ON_ERROR), $m[1]), $html];
+    }
+
+    public function test_service_pages_emit_service_and_faq_structured_data_for_what_they_show(): void
+    {
+        $org = url('/').'#organizatie';
+        foreach (['analize-tehnice', 'proiectare', 'realizare-stante', 'matrite', 'proiecte-industriale-speciale'] as $slug) {
+            [$blocks, $html] = $this->jsonLd('/'.$slug);
+            $byType = array_column($blocks, null, '@type');
+            $this->assertSame($org, $byType['LocalBusiness']['@id'], $slug);
+
+            $this->assertArrayHasKey('Service', $byType, "Service lipsă: $slug");
+            $service = $byType['Service'];
+            preg_match('~<meta name="description" content="([^"]*)"~', $html, $d);
+            $this->assertSame(html_entity_decode($d[1], ENT_QUOTES), $service['description'], $slug);
+            $this->assertSame(['@id' => $org], $service['provider']);
+            $this->assertSame('RO', $service['areaServed']);
+            $this->assertSame(url('/'.$slug), $service['url']);
+            $this->assertSame([], array_diff(array_keys($service), ['@context', '@type', 'name', 'description', 'provider', 'areaServed', 'url']), 'fără prețuri, evaluări sau alte atribute');
+
+            // FAQPage există exact când pagina afișează întrebări, cu aceleași întrebări
+            preg_match_all('~<summary>(.*?)</summary>~s', $html, $q);
+            $shown = array_map(fn ($t) => html_entity_decode(trim($t), ENT_QUOTES), $q[1]);
+            if ($shown === []) {
+                $this->assertArrayNotHasKey('FAQPage', $byType, $slug);
+
+                continue;
+            }
+            $this->assertSame($shown, array_column($byType['FAQPage']['mainEntity'], 'name'), $slug);
+            foreach ($byType['FAQPage']['mainEntity'] as $item) {
+                $this->assertSame('Question', $item['@type']);
+                $this->assertNotSame('', $item['acceptedAnswer']['text']);
+                $this->assertSame(strip_tags($item['acceptedAnswer']['text']), $item['acceptedAnswer']['text']);
+            }
+        }
+        [$blocks] = $this->jsonLd('/proiectare');
+        $faq = array_column($blocks, null, '@type')['FAQPage'];
+        $this->assertContains('Ce formate de fișiere acceptați?', array_column($faq['mainEntity'], 'name'));
+        $this->assertNotContains('Ce trebuie să trimit pentru o analiză tehnică?', array_column($faq['mainEntity'], 'name'), 'doar categoria paginii');
+
+        // paginile fără întrebări și fără rol de serviciu nu primesc aceste tipuri
+        foreach (['/', '/despre-noi', '/contact'] as $u) {
+            [$blocks] = $this->jsonLd($u);
+            $types = array_column($blocks, '@type');
+            $this->assertNotContains('Service', $types, $u);
+            $this->assertNotContains('FAQPage', $types, $u);
+        }
+    }
 }

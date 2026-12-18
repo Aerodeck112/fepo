@@ -1,11 +1,14 @@
 import { track } from './consent.js';
-import { t, urls, locale } from './i18n.js';
+import { t, urls, locale, projectTypes } from './i18n.js';
 
 const PREFILL_KEY = 'fepo_ai_prefill';
 const LABELS = {
-  part_type: t('Tip piese'), material: t('Material'), process: t('Execuție'), description: t('Descriere'),
-  quantity: t('Cantitate'), weight: t('Greutate'), dimensions: t('Dimensiuni'), deadline_note: t('Termen'),
+  project_type: t('Tipul proiectului'), part_name: t('Denumirea piesei'), description: t('Descriere'), material: t('Material'),
+  thickness: t('Grosimea materialului'), dimensions: t('Dimensiuni'), tolerances: t('Toleranțe solicitate'), quantity: t('Cantitate'),
+  annual_volume: t('Volum anual de producție'), deadline: t('Termen estimat'), deadline_note: t('Detalii despre termen'),
 };
+// Doar câmpurile tehnice ale formularului; datele de contact nu trec niciodată prin propunere.
+const PREFILL_FIELDS = Object.keys(LABELS);
 let ready = false;
 let panel; let log; let form; let input; let busy = false;
 
@@ -32,7 +35,10 @@ function addLinks(links) {
   log.appendChild(p);
 }
 
-function addPrefill(data) {
+function addPrefill(raw) {
+  const data = {};
+  PREFILL_FIELDS.forEach((k) => { if (typeof raw[k] === 'string' && raw[k]) data[k] = raw[k]; });
+  if (!Object.keys(data).length) return;
   const box = document.createElement('div');
   box.className = 'ai-prefill';
   const h = document.createElement('strong');
@@ -41,7 +47,7 @@ function addPrefill(data) {
   Object.entries(data).forEach(([k, v]) => {
     const d = document.createElement('div');
     const dt = document.createElement('dt'); dt.textContent = LABELS[k] || k;
-    const dd = document.createElement('dd'); dd.textContent = v;
+    const dd = document.createElement('dd'); dd.textContent = k === 'project_type' ? ((projectTypes && projectTypes[v]) || v) : v;
     d.append(dt, dd); dl.appendChild(d);
   });
   const btn = document.createElement('button');

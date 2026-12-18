@@ -123,8 +123,20 @@ class Installer
                 @opcache_reset();
             }
             // This process still holds the previous version's configuration; migrations must see the new one.
+            // Când configurația este în cache (instalatorul rulează „optimize”), Laravel nu mai încarcă .env,
+            // iar env() ar întoarce valorile implicite (altă bază de date!). Îl încărcăm explicit înainte de recitire.
+            if (app()->configurationIsCached()) {
+                \Dotenv\Dotenv::create(\Illuminate\Support\Env::getRepository(), app()->environmentPath(), app()->environmentFile())->safeLoad();
+            }
+            $dbBefore = [config('database.default'), config('database.connections.'.config('database.default').'.database')];
+            $dbConfig = config('database');
             foreach (glob(config_path('*.php')) ?: [] as $cfg) {
                 config([basename($cfg, '.php') => require $cfg]);
+            }
+            // Plasă de siguranță: migrațiile nu rulează niciodată pe altă bază de date decât cea a instalării.
+            if ($dbBefore !== [config('database.default'), config('database.connections.'.config('database.default').'.database')]) {
+                config(['database' => $dbConfig]); // restaurarea și jurnalul rămân pe baza de date reală
+                throw new RuntimeException('Configurația bazei de date s-a schimbat în timpul actualizării; migrațiile nu au fost rulate.');
             }
             $this->log('Fișiere aplicate.');
 

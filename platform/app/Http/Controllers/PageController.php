@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Faq;
 use App\Models\Page;
 use App\Models\Project;
 use App\Models\Service;
@@ -68,10 +67,15 @@ class PageController extends Controller
             $trail[] = [$data['title'], $page->url()];
             $structured[] = StructuredData::breadcrumbs($trail);
         }
-        if ($page->template === 'faq') {
-            $faqs = Faq::published()->get();
+        $metaDescription = ($data['meta_description'] ?? null) ?: setting('seo.default_description');
+        if (! $preview) {
+            // FAQPage: doar întrebările afișate efectiv de secțiunile „faq” ale acestei pagini.
+            $faqs = StructuredData::faqsShown($data['sections'] ?? []);
             if ($faqs->isNotEmpty()) {
                 $structured[] = StructuredData::faq($faqs);
+            }
+            if (in_array($page->translation_key, StructuredData::SERVICE_PAGES, true)) {
+                $structured[] = StructuredData::servicePage($data['title'], $metaDescription, $page->url());
             }
         }
         $view = $page->template === 'home' ? 'pages.home' : 'pages.page';
@@ -82,7 +86,7 @@ class PageController extends Controller
             'crumbs' => $crumbs,
             'structured' => $structured,
             'metaTitle' => ($data['meta_title'] ?? null) ?: $data['title'].' | '.setting('seo.site_name', 'FEPO'),
-            'metaDescription' => ($data['meta_description'] ?? null) ?: setting('seo.default_description'),
+            'metaDescription' => $metaDescription,
             'ogImageId' => $data['og_image_id'] ?? null,
             'canonical' => $page->url(),
             'noindex' => $page->noindex || $preview,

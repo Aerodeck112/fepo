@@ -29,6 +29,7 @@
         ],
         'Conținut' => [
             ['admin.pages.index', 'Pagini și secțiuni', 'content', null],
+            ['admin.lab.edit', 'Engineering Lab', 'content', null],
             ['admin.res.index:services', 'Servicii', 'content', null],
             ['admin.res.index:capabilities', 'Capacități tehnice', 'content', null],
             ['admin.res.index:industries', 'Aplicații și industrii', 'content', null],

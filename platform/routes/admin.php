@@ -83,6 +83,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('pagini/{page}/sectiuni/{section}', [Admin\PagesController::class, 'updateSection'])->name('pages.sections.update');
             Route::post('pagini/{page}/sectiuni/{section}/muta', [Admin\PagesController::class, 'moveSection'])->name('pages.sections.move');
             Route::delete('pagini/{page}/sectiuni/{section}', [Admin\PagesController::class, 'deleteSection'])->name('pages.sections.delete');
+            Route::get('engineering-lab', [Admin\LabController::class, 'edit'])->name('lab.edit');
+            Route::put('engineering-lab', [Admin\LabController::class, 'update'])->name('lab.update');
+            Route::post('engineering-lab/reseteaza', [Admin\LabController::class, 'reset'])->name('lab.reset');
             Route::get('documente/{id}/fisier', [Admin\ResourceController::class, 'document'])->name('documents.file');
         });
 

@@ -3,3 +3,4 @@ dist/
 *.secret
 *.key
 node_modules/
+signing-key/

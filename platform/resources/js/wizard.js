@@ -195,6 +195,11 @@ export function initWizard() {
       const c = byName(k)[0];
       if (c && !c.value && typeof pre[k] === 'string' && pre[k]) { c.value = pre[k].slice(0, c.maxLength > 0 ? c.maxLength : 6000); used = true; }
     });
+    // Tipul proiectului: doar dacă vizitatorul nu a ales deja unul (din adresă, din ciornă sau de pe server).
+    if (typeof pre.project_type === 'string' && pre.project_type && !form.querySelector('[name="project_type"]:checked')) {
+      const r = [...form.querySelectorAll('[name="project_type"]')].find((c) => c.value === pre.project_type);
+      if (r) { r.checked = true; used = true; }
+    }
     if (!used) return;
     form.querySelector('[data-source]').value = 'asistent_ai';
     const note = el('div', 'rfq-alert rfq-alert--info');

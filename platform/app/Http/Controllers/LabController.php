@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\LabContent;
 use App\Support\Locales;
 use App\Support\StructuredData;
 
 /**
  * FEPO Engineering Lab: vizualizator 3D demonstrativ al unei ștanțe ilustrative.
  * Conținutul vine din database/content/lab.php (ro + en); celelalte limbi primesc varianta în engleză.
+ * Textele pot fi modificate din administrare (App\Support\LabContent); fișierul rămâne varianta implicită.
  */
 class LabController extends Controller
 {
@@ -15,8 +17,7 @@ class LabController extends Controller
     {
         abort_unless((bool) setting('lab.enabled', true), 404); // laboratorul se poate opri din administrare
         $loc = app()->getLocale();
-        $all = require database_path('content/lab.php');
-        $lab = $all[$loc] ?? ($loc === Locales::default() ? $all['ro'] : $all['en']);
+        $lab = LabContent::for($loc); // textele din fișier + modificările din administrare
 
         $alternates = [];
         try {

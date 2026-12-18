@@ -13,16 +13,20 @@ use App\Models\AiMessage;
 use App\Models\Capability;
 use App\Models\Faq;
 use App\Models\KnowledgeEntry;
+use App\Models\Page;
 use App\Models\QuoteRequest;
 use App\Models\Service;
 use App\Models\Setting;
+use App\Support\LabContent;
+use App\Support\Locales;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
  * FEPO website assistant (Claude, called only from the server).
  *
- * - Answers from approved content: knowledge base entries, published services, FAQs and confirmed capabilities.
+ * - Answers from approved content: knowledge base entries, published services, FAQs, confirmed capabilities,
+ *   the published public pages (legal policies and the quote page excluded) and the Engineering Lab glossary.
  * - One client tool, `propose_quote_prefill`: a structured proposal shown to the visitor, who decides whether
  *   to copy it into the quote form. The tool has no access to the database, admin area or other visitors.
  * - Budget, per-session and per-IP limits are enforced before every call.
@@ -31,6 +35,17 @@ use RuntimeException;
 class Assistant
 {
     public const TOOL = 'propose_quote_prefill';
+
+    /**
+     * Text fields of the proposal => maximum length. They are exactly the fields the quote wizard accepts as prefill
+     * (PREFILL_FIELDS in resources/js/wizard.js, minus the date); contact data is never part of the proposal.
+     */
+    public const PREFILL_TEXT_FIELDS_MAX = [
+        'part_name' => 190, 'description' => 2000, 'material' => 80, 'thickness' => 60, 'dimensions' => 120,
+        'tolerances' => 500, 'quantity' => 60, 'annual_volume' => 60, 'deadline_note' => 120,
+    ];
+
+    public const PREFILL_TEXT_FIELDS = ['part_name', 'description', 'material', 'thickness', 'dimensions', 'tolerances', 'quantity', 'annual_volume', 'deadline_note'];
 
     /** Overridable in tests (fake HTTP transporter). */
     public static ?\Closure $clientFactory = null;
@@ -93,23 +108,7 @@ class Assistant
     {
         $company = setting('company.name', 'FEPO');
         $phones = collect(setting('company.phones', []))->map(fn ($p) => $p['label'].': '.$p['number'])->implode(', ');
-        $kb = [];
-        foreach (KnowledgeEntry::where('is_active', true)->orderBy('sort')->get() as $k) {
-            $kb[] = "<entry title=\"".e($k->title)."\" source=\"".e($k->source_label)."\">\n".$k->content."\n</entry>";
-        }
-        $loc = app()->getLocale();
-        app()->setLocale(\App\Support\Locales::default());
-        foreach (Capability::confirmed()->get() as $c) {
-            $kb[] = "<entry title=\"Capacitate: ".e($c->label)."\" source=\"".e($c->source)."\">".$c->display().($c->note ? ' – '.$c->note : '')."</entry>";
-        }
-        foreach (Service::published()->get() as $s) {
-            $kb[] = "<entry title=\"Serviciu: ".e($s->title)."\" source=\"".service_url($s)."\">\n".$s->summary."\n".$s->body."\n</entry>";
-        }
-        foreach (Faq::published()->get() as $f) {
-            $kb[] = "<entry title=\"Întrebare frecventă: ".e($f->question)."\" source=\"site\">".$f->answer.'</entry>';
-        }
-        app()->setLocale($loc);
-        $kbText = implode("\n", $kb);
+        $kbText = $this->knowledgeText();
         $language = config('fepo.locales.'.app()->getLocale().'.name', 'Română');
 
         return <<<PROMPT
@@ -137,6 +136,120 @@ You are an AI assistant, not a person; if asked, say so.
 PROMPT;
     }
 
+    /** Dimensiunea maximă a bazei de cunoștințe trimise modelului (caractere). */
+    public const KNOWLEDGE_MAX_CHARS = 60000;
+
+    /** Șabloane de pagină care nu intră în baza de cunoștințe: politici legale și formularul de ofertă. */
+    private const KNOWLEDGE_SKIP_TEMPLATES = ['legal', 'quote'];
+
+    /** Câmpurile de secțiune care conțin text afișat vizitatorului (restul sunt imagini, adrese, opțiuni). */
+    private const SECTION_TEXT_KEYS = ['heading', 'title', 'intro', 'body', 'text', 'caption', 'label', 'note'];
+
+    /**
+     * Approved knowledge, built without calling the API: manual entries, confirmed capabilities, services, FAQs,
+     * the published public pages of the default locale and the Engineering Lab glossary.
+     *
+     * @return list<array{title:string, source:string, text:string}>
+     */
+    public function knowledgeEntries(): array
+    {
+        $out = [];
+        foreach (KnowledgeEntry::where('is_active', true)->orderBy('sort')->get() as $k) {
+            $out[] = ['title' => (string) $k->title, 'source' => (string) $k->source_label, 'text' => (string) $k->content];
+        }
+        $loc = app()->getLocale();
+        $default = Locales::default();
+        app()->setLocale($default);
+        try {
+            foreach (Capability::confirmed()->get() as $c) {
+                $out[] = ['title' => 'Capacitate: '.$c->label, 'source' => (string) $c->source, 'text' => $c->display().($c->note ? ' – '.$c->note : '')];
+            }
+            foreach (Service::published()->get() as $s) {
+                $out[] = ['title' => 'Serviciu: '.$s->title, 'source' => service_url($s), 'text' => self::plain($s->summary."\n".$s->body)];
+            }
+            foreach (Faq::published()->get() as $f) {
+                $out[] = ['title' => 'Întrebare frecventă: '.$f->question, 'source' => 'site', 'text' => self::plain($f->answer)];
+            }
+            $pages = Page::where('locale', $default)->where('status', 'published')->where('noindex', false)
+                ->whereNotIn('template', self::KNOWLEDGE_SKIP_TEMPLATES)->orderBy('sort')->orderBy('id')->get();
+            foreach ($pages as $page) {
+                $data = $page->published_data;
+                if (! is_array($data) || empty($data['title'])) {
+                    continue;
+                }
+                $lines = array_filter([self::plain($data['lead'] ?? '')]);
+                foreach ((array) ($data['sections'] ?? []) as $section) {
+                    self::collectText((array) ($section['data'] ?? []), $lines);
+                }
+                $text = implode("\n", array_unique($lines));
+                if ($text !== '') {
+                    $out[] = ['title' => 'Pagină: '.self::plain($data['title']), 'source' => $page->url(), 'text' => $text];
+                }
+            }
+            if (setting('lab.enabled', true)) {
+                $lab = LabContent::for($default);
+                foreach ($lab['glossary'] as $g) {
+                    $out[] = ['title' => 'Glosar: '.self::plain($g['term']), 'source' => lroute('lab', [], $default).'#glosar', 'text' => self::plain($g['text'])];
+                }
+            }
+        } finally {
+            app()->setLocale($loc);
+        }
+
+        return $out;
+    }
+
+    /** The knowledge block of the system prompt, capped at KNOWLEDGE_MAX_CHARS (entries are added in priority order). */
+    public function knowledgeText(?int $max = null): string
+    {
+        $max ??= self::KNOWLEDGE_MAX_CHARS;
+        $kb = [];
+        $used = 0;
+        foreach ($this->knowledgeEntries() as $e) {
+            $open = '<entry title="'.e($e['title']).'" source="'.e($e['source']).'">'."\n";
+            $close = "\n</entry>";
+            $room = $max - $used - mb_strlen($open.$close) - 1;
+            if ($room < 200) {
+                break;
+            }
+            $text = mb_strlen($e['text']) > $room ? rtrim(mb_substr($e['text'], 0, $room - 1)).'…' : $e['text'];
+            $entry = $open.$text.$close;
+            $kb[] = $entry;
+            $used += mb_strlen($entry) + 1;
+        }
+
+        return implode("\n", $kb);
+    }
+
+    /** Adună, în ordinea din pagină, textele afișate dintr-o secțiune (titluri, paragrafe, elemente de listă). */
+    private static function collectText(array $data, array &$lines): void
+    {
+        foreach ($data as $k => $v) {
+            if (is_array($v)) {
+                self::collectText($v, $lines);
+            } elseif (is_string($v) && in_array($k, self::SECTION_TEXT_KEYS, true) && ($t = self::plain($v)) !== '') {
+                $lines[] = $t;
+            }
+        }
+    }
+
+    /** Markdown / HTML → text simplu: fără etichete, fără adrese de linkuri, fără marcaje de formatare. */
+    public static function plain(?string $text): string
+    {
+        $t = (string) $text;
+        $t = preg_replace('/!\[([^\]]*)\]\([^)]*\)/u', '$1', $t);          // imagini
+        $t = preg_replace('/\[([^\]]+)\]\([^)]*\)/u', '$1', $t);           // [text](adresă) → text
+        $t = html_entity_decode(strip_tags($t), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $t = strip_tags($t);
+        $t = preg_replace('/\{(?:page|tech):[a-z0-9_\-]+\}/', '', $t);     // referințe interne rămase
+        $t = preg_replace('/(\*\*|__|`)/u', '', $t);
+        $t = preg_replace('/^\s{0,3}(#{1,6}|>|[-*+])\s+/mu', '', $t);      // titluri, citate, liste
+        $t = preg_replace('/[ \t\x{00A0}]+/u', ' ', $t);
+        $t = preg_replace('/\s*\n\s*/u', "\n", $t);
+
+        return trim((string) $t);
+    }
+
     private function toolDefinition(): array
     {
         return [
@@ -146,16 +259,19 @@ PROMPT;
             'inputSchema' => [
                 'type' => 'object',
                 'additionalProperties' => false,
-                'required' => ['part_type', 'material', 'process', 'description', 'quantity', 'weight', 'dimensions', 'deadline_note'],
+                'required' => array_merge(['project_type'], self::PREFILL_TEXT_FIELDS, ['deadline']),
                 'properties' => [
-                    'part_type' => ['type' => 'string', 'enum' => array_merge(array_keys(QuoteRequest::PART_TYPES), [''])],
-                    'material' => ['type' => 'string', 'description' => 'Steel type as described by the visitor, or empty.'],
-                    'process' => ['type' => 'string', 'enum' => array_merge(array_keys(QuoteRequest::PROCESSES), [''])],
-                    'description' => ['type' => 'string', 'description' => 'Short description of the part and requirements, in the language of the visitor, max 800 characters.'],
-                    'quantity' => ['type' => 'string'],
-                    'weight' => ['type' => 'string'],
+                    'project_type' => ['type' => 'string', 'enum' => array_merge(array_keys(QuoteRequest::PROJECT_TYPES), ['']), 'description' => 'Type of project, only if clear from the conversation; otherwise empty.'],
+                    'part_name' => ['type' => 'string', 'description' => 'Name or code of the part as the visitor calls it, or empty.'],
+                    'description' => ['type' => 'string', 'description' => 'Short description of the part and requirements, in the language of the visitor, max 800 characters. No names, emails or phone numbers.'],
+                    'material' => ['type' => 'string', 'description' => 'Material as described by the visitor, or empty.'],
+                    'thickness' => ['type' => 'string', 'description' => 'Sheet thickness with unit, as stated by the visitor, or empty.'],
                     'dimensions' => ['type' => 'string'],
-                    'deadline_note' => ['type' => 'string'],
+                    'tolerances' => ['type' => 'string', 'description' => 'Tolerances requested by the visitor, exactly as stated, or empty. Never propose values.'],
+                    'quantity' => ['type' => 'string'],
+                    'annual_volume' => ['type' => 'string', 'description' => 'Estimated pieces per year as stated by the visitor, or empty.'],
+                    'deadline' => ['type' => 'string', 'description' => 'Exact date requested by the visitor as YYYY-MM-DD, only if they gave one; otherwise empty.'],
+                    'deadline_note' => ['type' => 'string', 'description' => 'Approximate period or other deadline details given by the visitor, or empty.'],
                 ],
             ],
         ];
@@ -281,20 +397,25 @@ PROMPT;
         return ['reply' => $reply, 'prefill' => $prefill, 'remaining' => max(0, (int) setting('ai.max_messages_per_session', 20) - (int) ceil(($conv->messages_count) / 2))];
     }
 
-    private function cleanPrefill(array $in): array
+    /** Keeps only the known fields, within the form limits; public so it can be tested without calling the API. */
+    public function cleanPrefill(array $in): array
     {
-        $s = fn ($k, $max) => mb_substr(trim((string) ($in[$k] ?? '')), 0, $max);
+        $type = is_string($in['project_type'] ?? null) ? $in['project_type'] : '';
+        $out = ['project_type' => array_key_exists($type, QuoteRequest::PROJECT_TYPES) ? $type : ''];
+        foreach (self::PREFILL_TEXT_FIELDS_MAX as $k => $max) {
+            $out[$k] = mb_substr(trim(is_scalar($in[$k] ?? null) ? (string) $in[$k] : ''), 0, $max);
+        }
+        // Data exactă: doar în formatul câmpului din formular și nu în trecut.
+        $d = is_string($in['deadline'] ?? null) ? trim($in['deadline']) : '';
+        $out['deadline'] = '';
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) {
+            [$y, $m, $day] = array_map('intval', explode('-', $d));
+            if (checkdate($m, $day, $y) && $d >= now()->toDateString() && $d < now()->addYears(5)->toDateString()) {
+                $out['deadline'] = $d;
+            }
+        }
 
-        return array_filter([
-            'part_type' => array_key_exists($in['part_type'] ?? '', QuoteRequest::PART_TYPES) ? $in['part_type'] : '',
-            'material' => $s('material', 80),
-            'process' => array_key_exists($in['process'] ?? '', QuoteRequest::PROCESSES) ? $in['process'] : '',
-            'description' => $s('description', 2000),
-            'quantity' => $s('quantity', 60),
-            'weight' => $s('weight', 60),
-            'dimensions' => $s('dimensions', 120),
-            'deadline_note' => $s('deadline_note', 120),
-        ], fn ($v) => $v !== '');
+        return array_filter($out, fn ($v) => $v !== '');
     }
 
     private function count(string $col, int $in = 0, int $out = 0, int $cost = 0): void

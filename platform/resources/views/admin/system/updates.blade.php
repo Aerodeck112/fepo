@@ -22,5 +22,5 @@
 </tbody></table></div>@endif
 </div>
 <div class="panel"><h2>Chei de semnare acceptate</h2><ul class="small">@foreach ($keys as $id => $fp)<li><code>{{ $id }}</code> – amprentă {{ $fp }}</li>@endforeach</ul>
-<p class="small muted">Cheile publice fac parte din cod (config/fepo.php) și pot fi schimbate doar printr-o actualizare semnată cu o cheie deja acceptată. Procedura de recuperare dacă panoul nu mai pornește: docs/ACTUALIZARI.md.</p></div>
+<p class="small muted">Cheile publice fac parte din cod (config/fepo.php) și pot fi schimbate doar printr-o actualizare semnată cu o cheie deja acceptată. Procedura de recuperare dacă panoul nu mai pornește: UPDATE_GUIDE.md.</p></div>
 @endsection

@@ -22,7 +22,9 @@ return [
         // The private key is never stored on the server nor inside packages.
         // Cheia de semnare FEPO se generează la primul release (tools/release.php keygen);
         // cheia privată rămâne în afara hostingului și a repo-ului.
-        'public_keys' => [],
+        'public_keys' => [
+            'fepo-release-2026' => 'TN9quEspET95Ez/p3x1jOatHNurMXSPxqrtrobDv2CI=',
+        ],
         'max_package_bytes' => 120 * 1024 * 1024,
         'max_entries' => 30000,
         'max_uncompressed_bytes' => 400 * 1024 * 1024,
