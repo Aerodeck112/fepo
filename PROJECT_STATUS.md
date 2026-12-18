@@ -33,8 +33,8 @@ pe găzduirea reală și are nevoie de câteva informații și decizii de la FEP
 
 Politica de confidențialitate și politica de cookies sunt scrise complet (`database/content/fepo-legal.php`) și descriu ce face
 efectiv platforma: datele colectate, temeiurile, destinatarii, termenele de păstrare, cookie-urile și cheile din memoria browserului,
-toate verificate față de cod. Două puncte depind de FEPO și trebuie confirmate: termenul de 3 ani pentru cererile fără comandă
-(panoul de administrare semnalează cererile mai vechi, ștergerea se face manual) și termenul de 6 luni pentru candidaturi.
+toate verificate față de cod. Termenele de păstrare au fost confirmate de client la 18 decembrie 2026: 3 ani pentru
+cererile fără comandă (panoul de administrare semnalează cererile mai vechi, ștergerea se face manual) și 6 luni pentru candidaturi.
 Textele nu țin loc de consultanță juridică.
 
 ## Ce mai este de făcut din partea noastră
