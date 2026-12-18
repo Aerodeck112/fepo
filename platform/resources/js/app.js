@@ -42,6 +42,16 @@ function initTracking() {
     if (!el) return;
     track(el.dataset.track, { link_label: el.dataset.trackLabel || '' });
   });
+  // Legăturile de telefon și e-mail fără marcaj explicit; nu se trimite numărul sau adresa.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="tel:"]:not([data-track]), a[href^="mailto:"]:not([data-track])');
+    if (a) track(a.getAttribute('href').startsWith('tel:') ? 'phone_clicked' : 'email_clicked', {});
+  });
+  // Evenimentele modulelor (configurator de ofertă, Engineering Lab) ajung aici; se transmit doar câmpurile din lista permisă.
+  window.addEventListener('fepo:track', (e) => {
+    const { event, ...detail } = e.detail || {};
+    if (event) track(event, detail);
+  });
   const lead = $('[data-lead-ref]');
   if (lead) {
     // generate_lead fires once per reference: reloading the confirmation page does not count again.

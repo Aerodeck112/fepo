@@ -44,7 +44,7 @@ class LeadIntake
                     'title' => mb_substr($q->reference.' – '.($q->company ?: $q->name), 0, 255),
                     'company_id' => $lead->company_id, 'contact_id' => $contact->id, 'lead_id' => $lead->id, 'quote_request_id' => $q->id,
                     'stage' => CrmOpportunity::FIRST_STAGE, 'priority' => 'normala', 'assignee_id' => $q->assignee_id,
-                    'service_key' => $q->process ?: null,
+                    'service_key' => ($q->project_type ?? null) ?: ($q->process ?: null),
                     'country' => Normalize::country($q->delivery_country) ?? Normalize::country($q->country ?? data_get($q->meta, 'country')) ?? $company?->country,
                     'stage_changed_at' => now(), 'sort' => (int) CrmOpportunity::where('stage', CrmOpportunity::FIRST_STAGE)->max('sort') + 1,
                 ]);

@@ -10,7 +10,7 @@ const CONFIG = (() => {
   try { return JSON.parse(document.getElementById('arg-config')?.textContent || '{}'); } catch (_) { return {}; }
 })();
 const COOKIE = 'arg_consent';
-const ALLOWED_PARAMS = ['form_type', 'link_label', 'step', 'file_count', 'source'];
+const ALLOWED_PARAMS = ['form_type', 'link_label', 'step', 'file_count', 'source', 'project_type'];
 let loaded = false;
 
 window.dataLayer = window.dataLayer || [];
