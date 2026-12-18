@@ -2,8 +2,8 @@
 
 Actualizat: 18 decembrie 2026 · Versiune: 1.0.0 (candidat de lansare, nepublicat) · Ramură: `claude/beautiful-mccarthy-pvgd29`
 
-**Pe scurt:** platforma este construită și trece toate testele automate (80 din 80) într-un mediu local. Nu a fost încă instalată
-pe găzduirea reală și are nevoie de câteva informații și decizii de la FEPO înainte de lansare.
+**Pe scurt:** platforma este construită și trece toate testele automate (89 din 89) într-un mediu local. Pachetul de instalare 1.0.0 este construit și verificat
+(instalare de la zero + actualizare semnată). Instalarea pe găzduirea reală o face VITIM; datele FEPO rămase se completează din administrare.
 
 ## Stare pe faze
 
@@ -16,9 +16,9 @@ pe găzduirea reală și are nevoie de câteva informații și decizii de la FEP
 | 5. Engineering Lab | **gata** | testat automat; performanța pe dispozitive reale nemăsurată |
 | 6. Cerere de ofertă în 5 pași | **gata** | testat cap-coadă, inclusiv fără JavaScript |
 | 7. CRM | **gata** | Kanban în 11 etape verificat în browser |
-| 8. Administrare, instalare, actualizări | **parțial** | instalarea din ZIP verificată local; lipsesc cheia de semnare și un test pe cPanel |
+| 8. Administrare, instalare, actualizări | **gata, netestat pe cPanel** | instalator în 9 pași și actualizare semnată 1.0.0 → 1.0.1 verificate local cap-coadă; cheia de semnare generată |
 | 9. SEO, analytics, securitate, accesibilitate | **parțial** | SEO 100 în Lighthouse; lipsesc măsurători reale și testele pe alte browsere |
-| 10. Livrare | **în lucru** | pachetul `fepo-1.0.0-cpanel.zip` se construiește; nepublicat |
+| 10. Livrare | **pachet predat** | `fepo-1.0.0-cpanel.zip` (29,4 MB) predat VITIM împreună cu cheia privată de semnare; instalarea pe hosting o face VITIM |
 
 ## Ce trebuie de la FEPO
 
@@ -26,7 +26,7 @@ pe găzduirea reală și are nevoie de câteva informații și decizii de la FEP
    automat în subsol, în politici și în datele structurate.
 2. **Lista de utilaje, programele CAD/CAM, certificările** – se completează ulterior. Paginile respective nu afișează nimic neconfirmat.
 3. **Detalii despre cele 5 proiecte** (ce face piesa, material, anul) – acum au doar titlu și fotografii.
-4. **Acces la găzduire** (cPanel) și la contul Google (Search Console, eticheta existentă GT-P3NSNCPV) pentru lansare.
+4. **Contul Google** (Search Console, eticheta existentă GT-P3NSNCPV) pentru lansare. Instalarea pe găzduire o face VITIM.
 5. **Datele SMTP** pentru trimiterea e-mailurilor.
 
 ## Politici
@@ -39,20 +39,18 @@ Textele nu țin loc de consultanță juridică.
 
 ## Ce mai este de făcut din partea noastră
 
-- generarea cheii de semnare a actualizărilor (cheia privată rămâne la VITIM, în afara depozitului) și un test real de actualizare;
-- instalare de probă pe cPanel și verificarea cron-ului, a e-mailului și a limitelor de încărcare;
+- instalarea pe cPanel (VITIM), după [INSTALLATION.md](INSTALLATION.md): cron, e-mail de test, limite de încărcare, SSL;
+- păstrarea cheii private de semnare în cel puțin două locuri offline (fără ea nu se mai pot emite actualizări);
 - măsurători de performanță pe dispozitive reale; teste în Firefox și Safari; test cu cititor de ecran;
 - traduceri (EN, DE, HU, FR, IT): structura există, conținutul nu; se publică numai după validare;
-- administrarea din panou a reperelor și textelor din Engineering Lab (acum sunt într-un fișier de conținut);
-- baza de cunoștințe a asistentului AI (asistentul este oprit).
+- asistentul AI: are bază de cunoștințe construită din paginile publicate, dar rămâne oprit până există o cheie API și un test real.
 
 ## Abateri față de cerințele inițiale
 
 | Cerință | Ce s-a făcut | De ce |
 |---|---|---|
-| Instalator în 9 pași | o pagină cu 5 secțiuni + rezultat; SMTP și datele firmei în administrare | instalatorul existent este testat și mai scurt; restul pașilor nu blochează pornirea |
-| Administrarea modelelor 3D și a reperelor din panou | conținutul laboratorului este într-un fișier (`database/content/lab.php`) | nefinalizat |
-| Asistent AI | prezent, dar oprit și netestat cu un furnizor real | are nevoie de cheie API și de bază de cunoștințe validată |
+| Asistent AI | prezent, dar oprit și netestat cu un furnizor real | are nevoie de cheie API |
+| Administrarea modelelor 3D din panou | textele, reperele, fazele și glosarul se editează din panou; geometria modelului este în cod | modelul este procedural, nu un fișier încărcabil |
 | 6 limbi | doar româna este activă | nu se publică traduceri nevalidate |
 | Module de prospectare și calcul de ofertă (moștenite) | oprite din configurare | nu fac parte din cerințele FEPO; calculatorul ar fi cerut tarife pe care nu le avem |
 

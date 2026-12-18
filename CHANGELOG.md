@@ -15,7 +15,11 @@
 - Punct de integrare securizat pentru CRM-ul Argento Group (oprit implicit; expune doar numărul de oportunități pe etape).
 
 ### Administrare și operare
-- Instalator grafic pentru cPanel, backup și restaurare, actualizări prin pachete ZIP semnate, cu revenire automată.
+- Instalator grafic pentru cPanel în 9 pași (cerințe, permisiuni, bază de date, site și companie, administrator, SMTP opțional, securitate, verificare finală, blocare).
+- Backup și restaurare, actualizări prin pachete ZIP semnate (Ed25519), cu revenire automată.
+- Engineering Lab editabil din administrare; animația din prima pagină poate fi oprită.
+- Asistentul AI (oprit implicit) răspunde doar din paginile publicate și din glosar.
+- Date structurate `Service` și `FAQPage`.
 - Evenimente de analiză trimise doar cu consimțământ și doar cu câmpuri dintr-o listă permisă.
 - Modulele moștenite de prospectare și de calcul al ofertelor sunt oprite.
 

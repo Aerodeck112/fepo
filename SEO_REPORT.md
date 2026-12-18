@@ -40,5 +40,5 @@ depind de scenă, pentru că primul ecran afișează imediat o imagine statică,
 | Verificarea domeniului în Google Search Console și trimiterea sitemap-ului | după lansare, din administrare |
 | Date juridice (denumire, CUI) în datele structurate | apar automat după completarea lor în administrare |
 | Pagini în alte limbi (EN, DE, HU, FR, IT) | structura există; nu există traduceri validate, deci nu sunt publicate |
-| Scheme `Service` / `FAQPage` pe paginile de servicii | neimplementat |
+| Scheme `Service` / `FAQPage` pe paginile de servicii | implementat: `Service` pe cele cinci pagini de servicii, `FAQPage` doar pentru întrebările afișate efectiv pe pagină (test în `SeoTest`) |
 | Texte mai bogate pentru cele 5 proiecte | lipsesc informațiile de la FEPO (avem doar titluri și fotografii) |

@@ -8,7 +8,9 @@ Fișiere de referință: `tools/release/release.php`, `platform/app/Services/Upd
 
 Actualizările sunt semnate cu Ed25519. Serverul are doar cheia **publică**; cheia **privată** rămâne pe calculatorul de release.
 
-> **Starea actuală a repo-ului:** `config/fepo.php → updates.public_keys` este o listă goală. Până când nu se adaugă o cheie publică, `PackageVerifier` respinge orice pachet, iar `release.php update` refuză să construiască unul. Cheia trebuie adăugată **înainte** de construirea pachetului de instalare; altfel site-ul instalat nu va putea primi nicio actualizare din panou.
+> **Starea actuală a repo-ului:** cheia publică `fepo-release-2026` este în `config/fepo.php → updates.public_keys`. Perechea ei privată a fost generată la 18 decembrie 2026 și predată VITIM; nu se află în depozit și nu se urcă pe hosting. Fără ea nu se pot semna actualizări – păstrați cel puțin două copii offline.
+>
+> Mecanismul a fost verificat cap-coadă la aceeași dată: instalare 1.0.0 din ZIP, apoi pachetul semnat 1.0.1 aplicat din Administrare → Actualizări (backup, mentenanță, fișiere, migrații, verificare, versiune nouă). Pachetele de actualizare sunt complete (circa 30 MB), deci de regulă se urcă prin File Manager în `storage/app/private/updates/incoming/`.
 
 ### Generare
 
@@ -38,7 +40,7 @@ Păstrați formatul pe o singură linie, `'identificator' => 'valoare'`: utilita
 ### Reguli
 
 - Cheia privată nu se pune niciodată în repo, în pachete sau pe hosting.
-- Utilitarul scrie în `build/` și `dist/`, la rădăcina repo-ului. Fișierul `.gitignore` de la rădăcină le exclude, împreună cu `*.secret` și `*.key`. La data scrierii, acest `.gitignore` exista doar ca fișier neurmărit (necomis): verificați că este în git înainte de primul release. Cheia privată se ține oricum în afara directorului repo-ului.
+- Utilitarul scrie în `build/` și `dist/`, la rădăcina repo-ului. Fișierul `.gitignore` de la rădăcină le exclude, împreună cu `*.secret` și `*.key`. Cheia privată se ține oricum în afara directorului repo-ului.
 - Lista acceptă mai multe chei. O cheie nouă poate fi livrată printr-o actualizare semnată cu cheia veche, pentru că `config/fepo.php` face parte din pachet.
 - Dacă cheia privată se pierde, nu se mai pot produce actualizări acceptate de instalările existente. Singura cale rămâne înlocuirea manuală a fișierelor prin File Manager.
 
